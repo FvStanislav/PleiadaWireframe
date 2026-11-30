@@ -1,9 +1,11 @@
-const splitState = {
+let addingPlacements = false;
+
+const placementSelectionState = {
   ...Object.fromEntries(
-    mockData.campaignCreation.split.placements.map((placement) => [placement.id, true])
+    mockData.campaignCreation.placementSelection.placements.map((placement) => [placement.id, true])
   ),
   ...Object.fromEntries(
-    mockData.campaignCreation.split.suggestedPlacements.map((placement) => [placement.id, false])
+    mockData.campaignCreation.placementSelection.suggestedPlacements.map((placement) => [placement.id, false])
   )
 };
 
@@ -16,9 +18,32 @@ renderCampaignCreateStep2 = function () {
   baseRenderCampaignCreateStep2();
   const progressItems = screen.querySelectorAll(".wizard-progress-item");
   if (progressItems[2]) {
-    progressItems[2].querySelector("strong").textContent = "Сплит";
+    progressItems[2].querySelector("strong").textContent = "Размещения";
   }
+  adaptPlacementAddition();
 };
+
+function adaptPlacementAddition() {
+  if (!addingPlacements) return;
+  screen.querySelector(".wizard-header h1").textContent = "Добавление размещений";
+  const exit = screen.querySelector("#exit-campaign-create");
+  exit.textContent = "← К рекламной кампании";
+  exit.addEventListener("click", (event) => {
+    event.stopImmediatePropagation();
+    renderCampaignManagement();
+  }, { capture: true });
+  const firstStep = screen.querySelector(".wizard-progress-item");
+  const line = firstStep.nextElementSibling;
+  firstStep.remove();
+  if (line) line.remove();
+
+  const back = screen.querySelector("#campaign-back-step1");
+  if (back) back.addEventListener("click", (event) => {
+    event.stopImmediatePropagation();
+    saveStep2Fields();
+    renderCampaignManagement();
+  }, { capture: true });
+}
 
 function formatNumber(value) {
   return new Intl.NumberFormat("ru-RU").format(value);
@@ -64,8 +89,8 @@ function renderAgeAudience(age) {
   `;
 }
 
-function renderSplitPlacementCard(placement) {
-  const isAdded = splitState[placement.id];
+function renderSelectionPlacementCard(placement) {
+  const isAdded = placementSelectionState[placement.id];
 
   return `
     <article class="media-card">
@@ -80,10 +105,10 @@ function renderSplitPlacementCard(placement) {
             <strong>${formatNumber(placement.price)} ₽</strong>
           </div>
           <button
-            class="split-toggle ${isAdded ? "is-added" : ""}"
+            class="selection-toggle ${isAdded ? "is-added" : ""}"
             data-placement-id="${placement.id}"
             aria-pressed="${isAdded}"
-          >${isAdded ? "Добавлено в сплит" : "Добавить в сплит"}</button>
+          >${isAdded ? "Добавлено в РК" : "Добавить в РК"}</button>
         </div>
       </div>
 
@@ -104,22 +129,22 @@ function renderSplitPlacementCard(placement) {
   `;
 }
 
-function bindSplitToggleButtons(root = document) {
-  root.querySelectorAll(".split-toggle").forEach((button) => {
+function bindPlacementToggleButtons(root = document) {
+  root.querySelectorAll(".selection-toggle").forEach((button) => {
     button.addEventListener("click", () => {
       const id = button.dataset.placementId;
-      splitState[id] = !splitState[id];
-      button.classList.toggle("is-added", splitState[id]);
-      button.textContent = splitState[id] ? "Добавлено в сплит" : "Добавить в сплит";
-      button.setAttribute("aria-pressed", String(splitState[id]));
+      placementSelectionState[id] = !placementSelectionState[id];
+      button.classList.toggle("is-added", placementSelectionState[id]);
+      button.textContent = placementSelectionState[id] ? "Добавлено в РК" : "Добавить в РК";
+      button.setAttribute("aria-pressed", String(placementSelectionState[id]));
     });
   });
 }
 
 function getSuggestedPlacements() {
-  const split = mockData.campaignCreation.split;
+  const selection = mockData.campaignCreation.placementSelection;
   const query = suggestedSearch.trim().toLowerCase();
-  const items = split.suggestedPlacements.filter((placement) =>
+  const items = selection.suggestedPlacements.filter((placement) =>
     placement.name.toLowerCase().includes(query)
   );
 
@@ -137,14 +162,14 @@ function renderSuggestedPlacements() {
 
   const items = getSuggestedPlacements();
   list.innerHTML = items.length
-    ? items.map(renderSplitPlacementCard).join("")
+    ? items.map(renderSelectionPlacementCard).join("")
     : `<div class="suggested-empty">По вашему запросу ничего не найдено.</div>`;
 
-  bindSplitToggleButtons(list);
+  bindPlacementToggleButtons(list);
 }
 
 renderCampaignCreateStep3 = function () {
-  const split = mockData.campaignCreation.split;
+  const selection = mockData.campaignCreation.placementSelection;
 
   screen.innerHTML = `
     <div class="wizard-header">
@@ -168,7 +193,7 @@ renderCampaignCreateStep3 = function () {
       <div class="wizard-progress-line complete"></div>
       <div class="wizard-progress-item active">
         <span>3</span>
-        <strong>Сплит</strong>
+        <strong>Размещения</strong>
       </div>
       <div class="wizard-progress-line"></div>
       <div class="wizard-progress-item future">
@@ -177,28 +202,28 @@ renderCampaignCreateStep3 = function () {
       </div>
     </div>
 
-    <div class="split-budget-grid">
-      <div class="split-budget-card">
+    <div class="selection-budget-grid">
+      <div class="selection-budget-card">
         <span>Запланированный бюджет</span>
-        <strong>${formatNumber(split.plannedBudget)} ₽</strong>
+        <strong>${formatNumber(selection.plannedBudget)} ₽</strong>
       </div>
-      <div class="split-budget-card">
+      <div class="selection-budget-card">
         <span>Предварительный бюджет</span>
-        <strong>${formatNumber(split.preliminaryBudget)} ₽</strong>
+        <strong>${formatNumber(selection.preliminaryBudget)} ₽</strong>
       </div>
     </div>
 
-    <section class="split-section">
-      <div class="split-section-header">
+    <section class="selection-section">
+      <div class="selection-section-header">
         <h2>Подобрали для вас размещения:</h2>
       </div>
       <div class="media-card-list">
-        ${split.placements.map(renderSplitPlacementCard).join("")}
+        ${selection.placements.map(renderSelectionPlacementCard).join("")}
       </div>
     </section>
 
-    <section class="split-section suggested-section">
-      <div class="split-section-header suggested-header">
+    <section class="selection-section suggested-section">
+      <div class="selection-section-header suggested-header">
         <h2>Могут подойти:</h2>
         <div class="suggested-controls">
           <input
@@ -230,7 +255,8 @@ renderCampaignCreateStep3 = function () {
   document.querySelector("#campaign-back-step2").addEventListener("click", () => render("campaign-create-step2"));
   document.querySelector("#campaign-next-step4").addEventListener("click", renderCampaignCreateStep4);
 
-  bindSplitToggleButtons(screen);
+  adaptPlacementAddition();
+  bindPlacementToggleButtons(screen);
   renderSuggestedPlacements();
 
   document.querySelector("#suggested-search").addEventListener("input", (event) => {
@@ -259,7 +285,7 @@ function renderCampaignCreateStep4() {
       <div class="wizard-progress-line complete"></div>
       <div class="wizard-progress-item complete"><span>2</span><strong>Подбор медиа</strong></div>
       <div class="wizard-progress-line complete"></div>
-      <div class="wizard-progress-item complete"><span>3</span><strong>Сплит</strong></div>
+      <div class="wizard-progress-item complete"><span>3</span><strong>Размещения</strong></div>
       <div class="wizard-progress-line complete"></div>
       <div class="wizard-progress-item active"><span>4</span><strong>Загрузка креатива</strong></div>
     </div>
@@ -286,7 +312,8 @@ function renderCampaignCreateStep4() {
 
   document.querySelector("#exit-campaign-create").addEventListener("click", () => render("campaigns"));
   document.querySelector("#campaign-back-step3").addEventListener("click", () => render("campaign-create-step3"));
-  document.querySelector("#campaign-next-step5").addEventListener("click", renderCampaignCreateStep5);
+  adaptPlacementAddition();
+  document.querySelector("#campaign-next-step5").addEventListener("click", () => renderCampaignManagement(addingPlacements ? activeCampaignId : "campaign-1"));
 }
 
 function renderCampaignCreateStep5() {
@@ -304,7 +331,7 @@ function renderCampaignCreateStep5() {
       <div class="wizard-progress-line complete"></div>
       <div class="wizard-progress-item complete"><span>2</span><strong>Подбор медиа</strong></div>
       <div class="wizard-progress-line complete"></div>
-      <div class="wizard-progress-item complete"><span>3</span><strong>Сплит</strong></div>
+      <div class="wizard-progress-item complete"><span>3</span><strong>Размещения</strong></div>
       <div class="wizard-progress-line complete"></div>
       <div class="wizard-progress-item complete"><span>4</span><strong>Загрузка креатива</strong></div>
     </div>

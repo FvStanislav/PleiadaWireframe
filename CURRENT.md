@@ -4,36 +4,34 @@ Prototype version: `0.1.0`
 
 ## Current area
 
-Advertiser and publisher navigation; shared chats and campaign/placement workflows.
+Advertiser campaigns and their placements.
 
 ## Current task
 
-Added **Статистика** as the first menu item in both workspaces. Both screens intentionally contain only the page title: dashboards, tables, metrics and filters have not been designed yet.
+Campaign placements now form one continuous list directly inside the campaign. Intermediate purchasing containers have been removed from the mock entities, campaign cards, management, creation wizard and chat context.
 
 ## Last accepted state
 
-- **Статистика** appears first in advertiser and publisher navigation, but the default landing pages remain **Рекламные кампании** and **Заявки** respectively.
-- Both workspaces provide counterpart-grouped **Чаты**, with organization-wide general chats and placement-linked discussions. Mini-chats reuse the same in-session messages.
-- Advertiser campaign list supports groups, split status counts and campaign trash with restore/permanent-delete mock actions.
-- Campaign management shows split/channel/placement hierarchy, statuses, creative library and placement chat actions.
-- Publisher **Заявки** and **Календарь** are defined and interactive in the prototype.
-- Chat messages and other mock UI changes live only within the current browser session.
+- Campaign management displays all placements immediately, without channel grouping or expansion. Each row retains channel, cost, status, contact, placement chat, creative and cancellation actions.
+- Campaign cards show placement counts and placement-status summaries.
+- Creation step 3 is **Размещения**, with **Добавить в РК / Добавлено в РК** selection controls.
+- **Добавить размещения** opens media selection and returns to the same campaign after creative upload. The existing fixed mock list is not persisted or recalculated.
+- Campaign groups, trash, creative library, publisher requests/calendar, shared chats and empty statistics pages remain available.
 - GitHub Pages publishes `prototype/` at `https://fvstanislav.github.io/PleiadaWireframe/`.
 
 ## Read for current work
 
-- `rules/common.md`
+- `rules/campaigns.md`
+- `rules/placements.md`
 - `rules/chats.md`
-- `prototype/index.html`
-- `prototype/app.js`
-- `prototype/publisher.js`
-
-Read additional rules and prototype files only as required. `PREVIEW.md` is for deployment issues.
+- `prototype/mock-data.js`
+- `prototype/campaign-list.js`
+- `prototype/management.js`
+- `prototype/placements.js`
+- `prototype/chats.js`
 
 ## Prototype entry
 
 `prototype/index.html`
-
-## Maintenance rule
 
 Replace stale current-state information when work moves to another area. Git history is the log.

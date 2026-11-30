@@ -48,20 +48,17 @@ function chatAllTopics() {
   mockData.campaigns.forEach((campaign) => {
     const management = mockData[campaign.managementKey];
     if (!management) return;
-    management.splits.forEach((split) => split.channels.forEach((channel) =>
-      (channel.placements || []).forEach((placement) => result.push({
-        id: `placement:${placement.id}`,
-        partyId: chatPartyForChannel(channel.id),
-        label: placement.name,
-        channel: channel.name,
-        campaign: campaign.name,
-        split: split.name,
-        status: placement.status || "Черновик сплита",
-        amount: `${formatNumber(placement.price)} ₽`,
-        campaignId: campaign.id,
-        placementId: placement.id
-      }))
-    ));
+    management.placements.forEach((placement) => result.push({
+      id: `placement:${placement.id}`,
+      partyId: chatPartyForChannel(placement.channelId),
+      label: placement.name,
+      channel: placement.channelName,
+      campaign: campaign.name,
+      status: placement.status || "Без статуса",
+      amount: `${formatNumber(placement.price)} ₽`,
+      campaignId: campaign.id,
+      placementId: placement.id
+    }));
   });
   if (typeof publisherRequests !== "undefined") {
     publisherRequests.forEach((request) => result.push({
@@ -70,7 +67,6 @@ function chatAllTopics() {
       label: request.format,
       channel: request.channel,
       campaign: "Рекламная кампания",
-      split: "Заявка на размещение",
       status: request.status,
       amount: `${formatNumber(request.amount)} ₽`,
       date: `${request.publicationDate} · ${request.publicationTime}`,
@@ -113,7 +109,6 @@ function renderChatConversation(workspace, partyId, topicId, compact = false) {
   const context = topic ? `
     <div class="chat-placement-context">
       <div><span>РК / источник</span><strong>${chatEscape(topic.campaign)}</strong></div>
-      <div><span>Сплит</span><strong>${chatEscape(topic.split)}</strong></div>
       <div><span>Стоимость</span><strong>${chatEscape(topic.amount)}</strong></div>
       <span class="management-status ${chatStatusClass(topic.status)}">${chatEscape(topic.status)}</span>
     </div>

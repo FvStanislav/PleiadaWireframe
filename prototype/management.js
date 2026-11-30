@@ -1,7 +1,5 @@
 let activeCampaignId = "campaign-1";
 
-const placementStatusOrder = ["Модерация", "Согласование", "Ждет публикации", "Опубликовано", "Отменено"];
-
 function managementStatusClass(status) {
   if (status === "Черновик") return "status-draft";
   if (status === "Модерация") return "status-moderation";
@@ -22,41 +20,6 @@ function getCampaignManagement(campaignId = activeCampaignId) {
   return campaign && mockData[campaign.managementKey] ? mockData[campaign.managementKey] : mockData.campaignManagement;
 }
 
-function splitPlacements(split) {
-  return split.channels.flatMap((channel) => channel.placements || []);
-}
-
-function renderSplitStatusTooltip(split) {
-  const placements = splitPlacements(split);
-  const activeStatuses = placements.filter((placement) => placement.status);
-
-  if (!activeStatuses.length) {
-    return `
-      <div class="split-status-tooltip" role="tooltip">
-        <strong>Статусы размещений</strong>
-        <span>Появятся после запуска сплита.</span>
-      </div>
-    `;
-  }
-
-  const counts = placementStatusOrder.map((status) => ({
-    status,
-    count: activeStatuses.filter((placement) => placement.status === status).length
-  })).filter((item) => item.count > 0);
-
-  return `
-    <div class="split-status-tooltip" role="tooltip">
-      <strong>Статусы размещений</strong>
-      ${counts.map((item) => `
-        <div class="split-status-tooltip-row">
-          <span>${item.status}</span>
-          <b>${item.count}</b>
-        </div>
-      `).join("")}
-    </div>
-  `;
-}
-
 function renderManagementPlacement(placement) {
   const moderationPassed = placement.status && placement.status !== "Модерация";
 
@@ -64,6 +27,7 @@ function renderManagementPlacement(placement) {
     <div class="management-placement-row" data-placement-row-id="${placement.id}">
       <div class="management-placement-main">
         <strong>${placement.name}</strong>
+        <span class="management-placement-channel">${placement.channelName}</span>
         <div class="management-placement-meta">
           <span>Стоимость: ${formatNumber(placement.price)} ₽</span>
           ${placement.status ? `<span class="management-status ${managementStatusClass(placement.status)}">${placement.status}</span>` : ""}
@@ -71,64 +35,12 @@ function renderManagementPlacement(placement) {
       </div>
       <div class="management-placement-actions">
         ${moderationPassed ? `<span class="moderation-ok" tabindex="0" data-tooltip="Креатив промодерирован" aria-label="Креатив промодерирован">✓</span>` : ""}
+        <button class="secondary-button contact-action" type="button" data-channel-id="${placement.channelId}">Связаться</button>
         <button class="secondary-button placement-chat-action" type="button" data-placement-id="${placement.id}">Чат</button>
         <button class="secondary-button creative-open" type="button" data-placement-id="${placement.id}">Креатив</button>
         <button class="danger-button cancel-action" type="button" data-cancel-target="${placement.name}">Отменить</button>
       </div>
     </div>
-  `;
-}
-
-function renderManagementChannel(channel) {
-  return `
-    <details class="management-channel">
-      <summary>
-        <div>
-          <div class="management-channel-title">${channel.name}</div>
-          <div class="management-channel-meta">
-            <span>Размещений: ${channel.placementCount} шт.</span>
-            <span>Бюджет: ${formatNumber(channel.budget)} ₽</span>
-          </div>
-        </div>
-        <div class="management-summary-actions">
-          <button class="secondary-button contact-action" type="button" data-channel-id="${channel.id}">Связаться</button>
-          <button class="danger-button cancel-action" type="button" data-cancel-target="${channel.name}">Отменить</button>
-        </div>
-      </summary>
-      <div class="management-placement-list">
-        ${channel.placements.map(renderManagementPlacement).join("")}
-      </div>
-    </details>
-  `;
-}
-
-function renderManagementSplit(split) {
-  return `
-    <details class="management-split-card">
-      <summary>
-        <div class="management-split-main">
-          <div>
-            <div class="management-split-name">${split.name}</div>
-            <div class="management-split-meta">
-              <span>${split.dateRange}</span>
-              <span>Каналов: ${split.channels.length} шт.</span>
-              <span>Размещений: ${split.placementCount} шт.</span>
-              <span>Бюджет: ${formatNumber(split.budget)} ₽</span>
-            </div>
-          </div>
-          <div class="management-summary-actions">
-            <span class="split-status-wrap" tabindex="0">
-              <span class="management-status ${managementStatusClass(split.status)}">${split.status}</span>
-              ${renderSplitStatusTooltip(split)}
-            </span>
-            <button class="danger-button cancel-action" type="button" data-cancel-target="${split.name}">Отменить</button>
-          </div>
-        </div>
-      </summary>
-      <div class="management-split-body">
-        ${split.channels.map(renderManagementChannel).join("")}
-      </div>
-    </details>
   `;
 }
 
@@ -173,12 +85,12 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
         </div>
         <div class="management-header-actions">
           <button class="secondary-button" id="open-creatives">Креативы</button>
-          <button class="primary-button" id="add-split">Добавить сплит</button>
+          <button class="primary-button" id="add-placements">Добавить размещения</button>
         </div>
       </div>
 
-      <div class="management-split-list">
-        ${management.splits.map(renderManagementSplit).join("")}
+      <div class="management-flat-placement-list">
+        ${management.placements.map(renderManagementPlacement).join("")}
       </div>
     </div>
 
@@ -202,7 +114,10 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
   `;
 
   document.querySelector("#management-back").addEventListener("click", () => render("campaigns"));
-  document.querySelector("#add-split").addEventListener("click", () => render("campaign-create-step1"));
+  document.querySelector("#add-placements").addEventListener("click", () => {
+    addingPlacements = true;
+    render("campaign-create-step2");
+  });
   document.querySelector("#open-creatives").addEventListener("click", renderCampaignCreatives);
 
   document.querySelectorAll(".placement-chat-action").forEach((button) => {

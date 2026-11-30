@@ -16,12 +16,12 @@
 - `BR-CAM-012` — Changing **Формат контента** resets the selected platform, placement formats and additional options because their available values depend on the content format.
 - `BR-CAM-013` — Step 2 is **Подбор медиа**. Its media-selection fields and constraints are defined in `rules/media.md`.
 - `BR-CAM-014` — **Назад** from step 2 returns to step 1 while preserving the current in-session prototype state.
-- `BR-CAM-015` — Step 3 is **Сплит**. Its placement-card content and inclusion behavior are defined in `rules/placements.md`.
+- `BR-CAM-015` — Step 3 is **Размещения**. Its placement-card content and inclusion behavior are defined in `rules/placements.md`.
 - `BR-CAM-016` — **Назад** from step 3 returns to step 2 while preserving the current in-session prototype state.
 - `BR-CAM-017` — Step 4 is **Загрузка креатива**. Its upload interface is defined in `rules/creatives.md`.
 - `BR-CAM-018` — **Назад** from step 4 returns to step 3.
 - `BR-CAM-019` — After step 4 the creation wizard ends and opens a separate **Управление рекламной кампанией** page; this page is not another wizard step.
-- `BR-CAM-024` — The campaign list displays campaigns as cards showing campaign name, date range, budget, campaign status, split count and the statuses of splits inside the campaign.
+- `BR-CAM-024` — The campaign list displays cards showing campaign name, date range, budget, campaign status, placement count and a breakdown of placement statuses.
 - `BR-CAM-025` — Clicking a campaign card or its **Перейти** action opens that campaign's **Управление рекламной кампанией** page.
 - `BR-CAM-027` — A campaign card has a trash/delete icon that moves the campaign into the campaign trash in the current prototype session.
 - `BR-CAM-028` — Campaign cards may be grouped under a named campaign group in the main campaign list; campaigns without a group remain standalone cards.
@@ -35,15 +35,15 @@
 ## Campaign lifecycle
 
 - `BR-CAM-030` — Advertising campaign statuses are **Черновик**, **В работе**, **Завершена**.
-- `BR-CAM-031` — The advertising campaign status describes the lifecycle of the campaign container and is intentionally less detailed than split and placement statuses.
-- `BR-CAM-032` — Different splits inside one campaign may be in different lifecycle stages at the same time while the campaign itself remains **В работе**.
+- `BR-CAM-031` — The advertising campaign status describes the lifecycle of the campaign container and is intentionally less detailed than placement statuses.
+- `BR-CAM-032` — Different placements inside one campaign may be in different lifecycle stages at the same time while the campaign itself remains **В работе**.
 
 ## Campaign management
 
-- `BR-CAM-020` — **Управление рекламной кампанией** displays the campaign name/subtitle and a list of campaign splits.
-- `BR-CAM-021` — Each split is represented by an expandable card showing split name, placement date range, channel count, placement count, budget and current split status.
-- `BR-CAM-022` — Expanding a split reveals its channels; each channel shows its placement count and budget and can reveal its nested placements.
-- `BR-CAM-023` — The management page has an **Добавить сплит** action that opens the same multi-step creation flow again, starting from step 1.
-- `BR-CAM-026` — The management page has a **Креативы** action next to **Добавить сплит** that opens the campaign creative library defined in `rules/creatives.md`.
+- `BR-CAM-020` — **Управление рекламной кампанией** displays the campaign name/subtitle and one continuous list of placements belonging directly to the campaign.
+- `BR-CAM-021` — Each placement row shows placement name, channel, cost, status (when present) and placement actions.
+- `BR-CAM-022` — Placements are visible immediately, without expandable intermediate containers or channel grouping.
+- `BR-CAM-023` — The management page has an **Добавить размещения** action that opens media selection for the current campaign, followed by placement selection and creative upload. The prototype returns to the same campaign without persisting or recalculating the mock list.
+- `BR-CAM-026` — The management page has a **Креативы** action next to **Добавить размещения** that opens the campaign creative library defined in `rules/creatives.md`.
 
 Steps 1–4 are the complete campaign-creation wizard currently defined. Campaign management begins after the wizard.

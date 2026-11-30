@@ -1,102 +1,80 @@
-mockData.campaignManagement.subtitle = "Рекламная кампания 1";
-
 mockData.campaignManagement2 = {
-  title: "Управление рекламной кампанией",
-  subtitle: "Рекламная кампания 2",
-  splits: [
+  "title": "Управление рекламной кампанией",
+  "subtitle": "Рекламная кампания 2",
+  "dateRange": "10.11.2026 — 10.12.2026",
+  "budget": 76200,
+  "placements": [
     {
-      id: "campaign-2-split-1",
-      name: "Сплит 1",
-      dateRange: "10.11.2026 — 10.12.2026",
-      placementCount: 2,
-      budget: 76200,
-      status: "Черновик",
-      channels: [
-        {
-          id: "campaign-2-channel-1",
-          name: "Канал 6",
-          placementCount: 1,
-          budget: 31800,
-          placements: [
-            { id: "campaign-2-placement-1", name: "Размещение 1", price: 31800, status: null }
-          ]
-        },
-        {
-          id: "campaign-2-channel-2",
-          name: "Канал 7",
-          placementCount: 1,
-          budget: 44400,
-          placements: [
-            { id: "campaign-2-placement-2", name: "Размещение 2", price: 44400, status: null }
-          ]
-        }
-      ]
+      "id": "campaign-2-placement-1",
+      "name": "Размещение 1",
+      "price": 31800,
+      "status": null,
+      "channelId": "campaign-2-channel-1",
+      "channelName": "Канал 6"
+    },
+    {
+      "id": "campaign-2-placement-2",
+      "name": "Размещение 2",
+      "price": 44400,
+      "status": null,
+      "channelId": "campaign-2-channel-2",
+      "channelName": "Канал 7"
     }
   ]
 };
 
 mockData.campaignManagement3 = {
-  title: "Управление рекламной кампанией",
-  subtitle: "Рекламная кампания 3",
-  splits: [
+  "title": "Управление рекламной кампанией",
+  "subtitle": "Рекламная кампания 3",
+  "dateRange": "01.12.2026 — 31.12.2026",
+  "budget": 113500,
+  "placements": [
     {
-      id: "campaign-3-split-1",
-      name: "Сплит 1",
-      dateRange: "01.12.2026 — 31.12.2026",
-      placementCount: 2,
-      budget: 113500,
-      status: "Завершен",
-      channels: [
-        {
-          id: "campaign-3-channel-1",
-          name: "Канал 8",
-          placementCount: 1,
-          budget: 68500,
-          placements: [
-            { id: "campaign-3-placement-1", name: "Размещение 1", price: 68500, status: "Опубликовано" }
-          ]
-        },
-        {
-          id: "campaign-3-channel-2",
-          name: "Канал 9",
-          placementCount: 1,
-          budget: 45000,
-          placements: [
-            { id: "campaign-3-placement-2", name: "Размещение 2", price: 45000, status: "Отменено" }
-          ]
-        }
-      ]
+      "id": "campaign-3-placement-1",
+      "name": "Размещение 1",
+      "price": 68500,
+      "status": "Опубликовано",
+      "channelId": "campaign-3-channel-1",
+      "channelName": "Канал 8"
+    },
+    {
+      "id": "campaign-3-placement-2",
+      "name": "Размещение 2",
+      "price": 45000,
+      "status": "Отменено",
+      "channelId": "campaign-3-channel-2",
+      "channelName": "Канал 9"
     }
   ]
 };
 
 mockData.campaigns = [
   {
-    id: "campaign-1",
-    name: "Рекламная кампания 1",
-    dateRange: mockData.campaignManagement.splits[0].dateRange,
-    budget: mockData.campaignManagement.splits[0].budget,
-    status: "В работе",
-    managementKey: "campaignManagement",
-    group: null
+    "id": "campaign-1",
+    "name": "Рекламная кампания 1",
+    "dateRange": "01.11.2026 — 30.11.2026",
+    "budget": 48400,
+    "status": "В работе",
+    "managementKey": "campaignManagement",
+    "group": null
   },
   {
-    id: "campaign-2",
-    name: "Рекламная кампания 2",
-    dateRange: mockData.campaignManagement2.splits[0].dateRange,
-    budget: mockData.campaignManagement2.splits[0].budget,
-    status: "Черновик",
-    managementKey: "campaignManagement2",
-    group: "VK Диваны"
+    "id": "campaign-2",
+    "name": "Рекламная кампания 2",
+    "dateRange": "10.11.2026 — 10.12.2026",
+    "budget": 76200,
+    "status": "Черновик",
+    "managementKey": "campaignManagement2",
+    "group": "VK Диваны"
   },
   {
-    id: "campaign-3",
-    name: "Рекламная кампания 3",
-    dateRange: mockData.campaignManagement3.splits[0].dateRange,
-    budget: mockData.campaignManagement3.splits[0].budget,
-    status: "Завершена",
-    managementKey: "campaignManagement3",
-    group: "VK Диваны"
+    "id": "campaign-3",
+    "name": "Рекламная кампания 3",
+    "dateRange": "01.12.2026 — 31.12.2026",
+    "budget": 113500,
+    "status": "Завершена",
+    "managementKey": "campaignManagement3",
+    "group": "VK Диваны"
   }
 ];
 
@@ -110,29 +88,24 @@ function openCampaignFromList(campaignId) {
   renderCampaignManagement(campaignId);
 }
 
-function getCampaignSplits(campaign) {
+function getCampaignPlacements(campaign) {
   const management = campaign && mockData[campaign.managementKey];
-  return management && Array.isArray(management.splits) ? management.splits : [];
+  return management ? management.placements : [];
 }
 
-function renderCampaignSplitSummary(campaign) {
-  const splits = getCampaignSplits(campaign);
-  const counts = splits.reduce((result, split) => {
-    const status = split.status || "Без статуса";
+function renderCampaignPlacementSummary(campaign) {
+  const placements = getCampaignPlacements(campaign);
+  const counts = placements.reduce((result, placement) => {
+    const status = placement.status || "Без статуса";
     result[status] = (result[status] || 0) + 1;
     return result;
   }, {});
-
-  return `
-    <div class="campaign-list-split-summary">
-      <span class="campaign-list-split-label">Сплиты: <strong>${splits.length}</strong></span>
-      <div class="campaign-list-split-statuses">
-        ${Object.entries(counts).map(([status, count]) => `
-          <span class="campaign-split-status ${managementStatusClass(status)}">${status} · ${count}</span>
-        `).join("")}
-      </div>
+  return `<div class="campaign-list-placement-summary">
+    <span class="campaign-list-placement-label">Размещений: <strong>${placements.length}</strong></span>
+    <div class="campaign-list-placement-statuses">
+      ${Object.entries(counts).map(([status, count]) => `<span class="campaign-placement-status ${managementStatusClass(status)}">${status} · ${count}</span>`).join("")}
     </div>
-  `;
+  </div>`;
 }
 
 function openDeleteCampaignModal(campaignId) {
@@ -240,7 +213,7 @@ function renderCampaignListCard(campaign) {
               <strong>${formatNumber(campaign.budget)} ₽</strong>
             </div>
           </div>
-          ${renderCampaignSplitSummary(campaign)}
+          ${renderCampaignPlacementSummary(campaign)}
         </div>
 
         <div class="campaign-list-card-actions">
@@ -345,7 +318,7 @@ renderCampaigns = function () {
     </div>
   `;
 
-  document.querySelector("#create-campaign").addEventListener("click", () => render("campaign-create-step1"));
+  document.querySelector("#create-campaign").addEventListener("click", () => { addingPlacements = false; render("campaign-create-step1"); });
   document.querySelector("#create-group").addEventListener("click", openCreateGroupModal);
   document.querySelector("#open-campaign-trash").addEventListener("click", openCampaignTrashModal);
 

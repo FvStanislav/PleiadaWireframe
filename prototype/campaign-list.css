@@ -87,7 +87,7 @@
   font-size: 14px;
 }
 
-.campaign-list-split-summary {
+.campaign-list-placement-summary {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -97,23 +97,23 @@
   border-top: 1px solid #eceef2;
 }
 
-.campaign-list-split-label {
+.campaign-list-placement-label {
   color: #687083;
   font-size: 12px;
 }
 
-.campaign-list-split-label strong {
+.campaign-list-placement-label strong {
   color: #16181d;
 }
 
-.campaign-list-split-statuses {
+.campaign-list-placement-statuses {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 7px;
 }
 
-.campaign-split-status {
+.campaign-placement-status {
   display: inline-flex;
   align-items: center;
   min-height: 24px;

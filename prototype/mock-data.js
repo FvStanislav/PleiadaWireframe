@@ -68,7 +68,7 @@ const mockData = {
       },
       gender: ["Мужской", "Женский"]
     },
-    split: {
+    placementSelection: {
       plannedBudget: 50000,
       preliminaryBudget: 48400,
       placements: [
@@ -177,44 +177,55 @@ const mockData = {
       ]
     }
   },
-  campaignManagement: {
-    title: "Управление рекламной кампанией",
-    subtitle: "Рекламная кампания 1",
-    splits: [
+  "campaignManagement": {
+    "title": "Управление рекламной кампанией",
+    "subtitle": "Рекламная кампания 1",
+    "dateRange": "01.11.2026 — 30.11.2026",
+    "budget": 48400,
+    "placements": [
       {
-        id: "split-1",
-        name: "Сплит 1",
-        dateRange: "01.11.2026 — 30.11.2026",
-        placementCount: 5,
-        budget: 48400,
-        status: "В работе",
-        channels: [
-          {
-            id: "management-channel-1",
-            name: "Канал 1",
-            placementCount: 2,
-            budget: 20400,
-            placements: [
-              { id: "placement-1", name: "Размещение 1", price: 14800, status: "Опубликовано" },
-              { id: "placement-3", name: "Размещение 3", price: 5600, status: "Отменено" }
-            ]
-          },
-          {
-            id: "management-channel-2",
-            name: "Канал 2",
-            placementCount: 3,
-            budget: 28000,
-            placements: [
-              { id: "placement-2", name: "Размещение 2", price: 22400, status: "Ждет публикации" },
-              { id: "placement-4", name: "Размещение 4", price: 2800, status: "Согласование" },
-              { id: "placement-5", name: "Размещение 5", price: 2800, status: "Модерация" }
-            ]
-          }
-        ]
+        "id": "placement-1",
+        "name": "Размещение 1",
+        "price": 14800,
+        "status": "Опубликовано",
+        "channelId": "management-channel-1",
+        "channelName": "Канал 1"
+      },
+      {
+        "id": "placement-3",
+        "name": "Размещение 3",
+        "price": 5600,
+        "status": "Отменено",
+        "channelId": "management-channel-1",
+        "channelName": "Канал 1"
+      },
+      {
+        "id": "placement-2",
+        "name": "Размещение 2",
+        "price": 22400,
+        "status": "Ждет публикации",
+        "channelId": "management-channel-2",
+        "channelName": "Канал 2"
+      },
+      {
+        "id": "placement-4",
+        "name": "Размещение 4",
+        "price": 2800,
+        "status": "Согласование",
+        "channelId": "management-channel-2",
+        "channelName": "Канал 2"
+      },
+      {
+        "id": "placement-5",
+        "name": "Размещение 5",
+        "price": 2800,
+        "status": "Модерация",
+        "channelId": "management-channel-2",
+        "channelName": "Канал 2"
       }
     ]
   },
-  campaigns: [],
-  contracts: [],
-  media: []
+  "campaigns": [],
+  "contracts": [],
+  "media": []
 };
