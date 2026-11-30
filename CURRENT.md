@@ -8,9 +8,11 @@ Advertiser campaigns and their placements.
 
 ## Current task
 
-Campaign placements now form one continuous list directly inside the campaign. Intermediate purchasing containers have been removed from the mock entities, campaign cards, management, creation wizard and chat context.
+Campaign creation no longer asks for a specific platform or additional options. Those choices belong elsewhere; that interface is not yet defined.
 
 ## Last accepted state
+
+- Creation step 1 contains name, content format, placement formats, budget and date range.
 
 - Campaign management displays all placements immediately, without channel grouping or expansion. Each row retains channel, cost, status, contact, placement chat, creative and cancellation actions.
 - Campaign cards show placement counts and placement-status summaries.
@@ -23,7 +25,8 @@ Campaign placements now form one continuous list directly inside the campaign. I
 
 - `rules/campaigns.md`
 - `rules/placements.md`
-- `rules/chats.md`
+- `rules/formats.md`
+- `prototype/app.js`
 - `prototype/mock-data.js`
 - `prototype/campaign-list.js`
 - `prototype/management.js`

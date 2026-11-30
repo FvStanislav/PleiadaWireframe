@@ -6,14 +6,14 @@
 - `BR-CAM-002` — The campaign list has a **Создать** action for starting a new advertising campaign.
 - `BR-CAM-003` — The **Создать** action opens a separate campaign creation flow.
 - `BR-CAM-004` — Campaign creation is a multi-step flow with separate pages and **Назад / Далее** navigation.
-- `BR-CAM-005` — Step 1 is **Параметры РК** and contains: **Название**, **Формат контента**, **Платформа**, **Форматы размещения**, **Дополнительные опции**, **Бюджет**, **Даты проведения**.
+- `BR-CAM-005` — Step 1 is **Параметры РК** and contains: **Название**, **Формат контента**, **Форматы размещения**, **Бюджет**, **Даты проведения**.
 - `BR-CAM-006` — **Формат контента** is a single-choice field.
-- `BR-CAM-007` — **Платформа** is a single-choice field whose available values depend on the selected content format.
+- `BR-CAM-007` — A specific platform is not selected during campaign creation. Its selection belongs elsewhere; that interface is not yet defined.
 - `BR-CAM-008` — **Форматы размещения** is a multi-select dropdown whose available values depend on the selected content format.
-- `BR-CAM-009` — **Дополнительные опции** is a multi-select dropdown whose available values depend on the selected content format.
+- `BR-CAM-009` — Additional options are not selected during campaign creation. Their selection belongs elsewhere; that interface is not yet defined.
 - `BR-CAM-010` — **Бюджет** is a monetary field.
 - `BR-CAM-011` — **Даты проведения** is a date range selected through calendar controls.
-- `BR-CAM-012` — Changing **Формат контента** resets the selected platform, placement formats and additional options because their available values depend on the content format.
+- `BR-CAM-012` — Changing **Формат контента** resets the selected placement formats because their available values depend on the content format.
 - `BR-CAM-013` — Step 2 is **Подбор медиа**. Its media-selection fields and constraints are defined in `rules/media.md`.
 - `BR-CAM-014` — **Назад** from step 2 returns to step 1 while preserving the current in-session prototype state.
 - `BR-CAM-015` — Step 3 is **Размещения**. Its placement-card content and inclusion behavior are defined in `rules/placements.md`.

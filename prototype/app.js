@@ -35,9 +35,7 @@ const navItems = document.querySelectorAll(".nav-item");
 const campaignDraft = {
   name: "",
   contentType: "",
-  platform: "",
   placements: [],
-  additionalOptions: [],
   budget: "",
   dateFrom: "",
   dateTo: "",
@@ -96,14 +94,6 @@ function contentOptions() {
     .join("");
 }
 
-function platformOptions() {
-  if (!campaignDraft.contentType) return "";
-
-  return mockData.campaignCreation.contentTypes[campaignDraft.contentType].platforms
-    .map((platform) => `<option value="${platform}" ${campaignDraft.platform === platform ? "selected" : ""}>${platform}</option>`)
-    .join("");
-}
-
 function checkboxOptions(items, selected) {
   return items
     .map((item) => `
@@ -138,23 +128,13 @@ function placementOptions() {
   return contentDependentOptions(items, campaignDraft.placements, "Сначала выберите формат контента");
 }
 
-function additionalOptions() {
-  const items = campaignDraft.contentType
-    ? mockData.campaignCreation.contentTypes[campaignDraft.contentType].additionalOptions
-    : [];
-
-  return contentDependentOptions(items, campaignDraft.additionalOptions, "Сначала выберите формат контента");
-}
-
 function saveStep1Fields() {
   const name = document.querySelector("#campaign-name");
-  const platform = document.querySelector("#campaign-platform");
   const budget = document.querySelector("#campaign-budget");
   const dateFrom = document.querySelector("#campaign-date-from");
   const dateTo = document.querySelector("#campaign-date-to");
 
   if (name) campaignDraft.name = name.value;
-  if (platform) campaignDraft.platform = platform.value;
   if (budget) campaignDraft.budget = budget.value;
   if (dateFrom) campaignDraft.dateFrom = dateFrom.value;
   if (dateTo) campaignDraft.dateTo = dateTo.value;
@@ -165,7 +145,7 @@ function syncRootMultiSelect(selector, targetArray, summarySelector, emptyText) 
     document.querySelectorAll(`${selector} input[type='checkbox']:checked`)
   ).map((item) => item.value);
 
-  if (targetArray === "placements" || targetArray === "additionalOptions") {
+  if (targetArray === "placements") {
     campaignDraft[targetArray] = selected;
     document.querySelector(summarySelector).textContent = multiSelectSummary(selected, emptyText);
   } else {
@@ -175,7 +155,6 @@ function syncRootMultiSelect(selector, targetArray, summarySelector, emptyText) 
 }
 
 function renderCampaignCreateStep1() {
-  const platformDisabled = campaignDraft.contentType ? "" : "disabled";
 
   screen.innerHTML = `
     <div class="wizard-header">
@@ -213,30 +192,11 @@ function renderCampaignCreateStep1() {
       </div>
 
       <div class="field">
-        <label for="campaign-platform">Платформа</label>
-        <select id="campaign-platform" ${platformDisabled}>
-          <option value="">${campaignDraft.contentType ? "Выберите платформу" : "Сначала выберите формат контента"}</option>
-          ${platformOptions()}
-        </select>
-      </div>
-
-      <div class="field">
         <label>Форматы размещения</label>
         <details class="multi-select" ${campaignDraft.contentType ? "" : "data-disabled"}>
           <summary id="placement-summary">${multiSelectSummary(campaignDraft.placements, "Выберите форматы размещения", "Сначала выберите формат контента")}</summary>
           <div class="multi-select-menu" id="placement-options">
             ${placementOptions()}
-          </div>
-        </details>
-        <div class="field-hint">Можно выбрать несколько вариантов.</div>
-      </div>
-
-      <div class="field">
-        <label>Дополнительные опции</label>
-        <details class="multi-select" ${campaignDraft.contentType ? "" : "data-disabled"}>
-          <summary id="additional-options-summary">${multiSelectSummary(campaignDraft.additionalOptions, "Выберите дополнительные опции", "Сначала выберите формат контента")}</summary>
-          <div class="multi-select-menu" id="additional-options">
-            ${additionalOptions()}
           </div>
         </details>
         <div class="field-hint">Можно выбрать несколько вариантов.</div>
@@ -277,25 +237,13 @@ function renderCampaignCreateStep1() {
   document.querySelector("#campaign-content-type").addEventListener("change", (event) => {
     saveStep1Fields();
     campaignDraft.contentType = event.target.value;
-    campaignDraft.platform = "";
     campaignDraft.placements = [];
-    campaignDraft.additionalOptions = [];
     render("campaign-create-step1");
-  });
-
-  document.querySelector("#campaign-platform").addEventListener("change", (event) => {
-    campaignDraft.platform = event.target.value;
   });
 
   document.querySelectorAll("#placement-options input[type='checkbox']").forEach((checkbox) => {
     checkbox.addEventListener("change", () => {
       syncRootMultiSelect("#placement-options", "placements", "#placement-summary", "Выберите форматы размещения");
-    });
-  });
-
-  document.querySelectorAll("#additional-options input[type='checkbox']").forEach((checkbox) => {
-    checkbox.addEventListener("change", () => {
-      syncRootMultiSelect("#additional-options", "additionalOptions", "#additional-options-summary", "Выберите дополнительные опции");
     });
   });
 
