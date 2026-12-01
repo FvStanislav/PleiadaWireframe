@@ -1,4 +1,5 @@
 mockData.campaignManagement2 = {
+  "contentType": "posts",
   "title": "Управление рекламной кампанией",
   "subtitle": "Рекламная кампания 2",
   "dateRange": "10.11.2026 — 10.12.2026",
@@ -24,6 +25,7 @@ mockData.campaignManagement2 = {
 };
 
 mockData.campaignManagement3 = {
+  "contentType": "longVideo",
   "title": "Управление рекламной кампанией",
   "subtitle": "Рекламная кампания 3",
   "dateRange": "01.12.2026 — 31.12.2026",

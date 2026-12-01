@@ -15,4 +15,9 @@
 - `BR-MED-011` — **Пол** is a multi-select field with: **Мужской**, **Женский**.
 - `BR-MED-012` — **Возраст** is a numeric range from **10** to **120**.
 
-These are selection filters for campaign media matching. No additional media-ranking, validation or matching logic is defined yet.
+- `BR-MED-013` — **Стоимость размещения** is a ruble price range (**От / До**) used when selecting placements.
+- `BR-MED-014` — **Платформы** is a multi-select field on step 2. Available options are all platforms supported by the selected content format, as defined in `rules/formats.md`. An empty selection means all supported platforms.
+- `BR-MED-015` — **Наружная реклама** has no platform-selection field.
+- `BR-MED-016` — Changing the content format clears selected platforms; returning between steps preserves filters in the current browser session.
+
+These are selection filters for campaign media matching. The wireframe applies simple checks to fixed fixture attributes to demonstrate selection. Audience gender/age checks only illustrate audience presence; real audience scoring, validation and ranking are not specified.

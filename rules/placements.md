@@ -2,18 +2,26 @@
 
 ## Campaign creation — step 3: Размещения
 
-- `BR-PLC-001` — Step 3 shows the **Размещения** list of media placements selected for the campaign.
-- `BR-PLC-002` — The step displays **Запланированный бюджет** and **Предварительный бюджет** as separate informational values.
-- `BR-PLC-003` — Recommended placements are displayed as a list of media cards under **Подобрали для вас размещения**.
+- `BR-PLC-001` — Step 3 shows a placement catalog on the right and a planning basket on the left.
+- `BR-PLC-002` — The left basket shows the assigned budget, selected-placement total and remaining budget (or an over-budget amount). It uses the campaign budget; the fixed demo budget is used only when no campaign budget was entered. The budget can be edited in the basket.
+- `BR-PLC-003` — The catalog shows matching placement cards under **Подходящие размещения**.
 - `BR-PLC-004` — A media card shows: media name, subscribers, views, reach, ER, ERR, audience gender ratio, audience age distribution, publications per month and placement price.
-- `BR-PLC-005` — The placement price is displayed in rubles immediately to the left of the campaign inclusion button.
-- `BR-PLC-006` — A placement already included in the campaign has a green **Добавлено в РК** button.
-- `BR-PLC-007` — Clicking **Добавлено в РК** removes the placement from the current prototype campaign selection and changes the button to black **Добавить в РК**.
-- `BR-PLC-008` — Clicking **Добавить в РК** adds the placement back and restores green **Добавлено в РК** state.
-- `BR-PLC-009` — **Могут подойти** shows other media that conceptually match the step-2 filters; the prototype does not calculate that matching and uses fixed mock cards.
-- `BR-PLC-010` — **Могут подойти** supports name search and ordering by relevance, subscribers, views or price.
-- `BR-PLC-011` — Suggested media cards start outside the campaign with black **Добавить в РК** state.
-- `BR-PLC-012` — No budget recalculation rule is defined yet for adding or removing placements; the prototype budget values remain informational until that behavior is specified.
+- `BR-PLC-005` — The placement price is displayed in rubles next to its basket action; the platform is shown on the card when applicable.
+- `BR-PLC-006` — A placement already included in the basket has a green **В корзине** button.
+- `BR-PLC-007` — Clicking **В корзине** removes the placement from the session basket and changes the button to **В корзину**.
+- `BR-PLC-008` — Clicking **В корзину** adds the placement to the session basket. The basket list and totals update immediately.
+- `BR-PLC-009` — The catalog uses the step-2 target filters, price range and selected platforms. The wireframe demonstrates matching on fixed fixture attributes.
+- `BR-PLC-010` — The catalog supports name search and ordering by relevance, subscribers, views or price.
+- `BR-PLC-011` — The basket starts empty. Existing basket selections are preserved when navigating between steps in the same session.
+- `BR-PLC-012` — Basket totals are the sum of selected fixture prices. Manual selection can exceed the budget; the basket then shows the excess. This is a planning demonstration, not billing.
+
+## Basket and automatic selection
+
+- `BR-PLC-029` — The left planning basket lists selected placements with names, applicable platforms, prices and a remove action.
+- `BR-PLC-030` — **Автоподбор** includes suitable placements based on the configured targets and price, within the assigned budget.
+- `BR-PLC-031` — In the wireframe demo, automatic selection keeps manually selected placements and fills the remaining budget with matching fixture placements in relevance order. It does not duplicate placements or use the catalog's name search as a targeting filter. This is a UX simulation, not an accepted production optimization algorithm.
+- `BR-PLC-032` — Automatic selection reports when no matching placement fits the remaining budget. It is unavailable when no positive budget remains.
+- `BR-PLC-033` — If filters change, existing basket selections remain visible; selections outside the current filters are marked in the basket.
 
 ## Campaign management
 

@@ -70,10 +70,12 @@ const mockData = {
     },
     placementSelection: {
       plannedBudget: 50000,
-      preliminaryBudget: 48400,
       placements: [
         {
           id: "channel-1",
+          platforms: { longVideo: "YouTube", shortForm: "VK Clips", posts: "Telegram" },
+          topics: ["Авто"],
+          geography: ["Россия/Москва"],
           type: "Канал",
           name: "Канал 1",
           subscribers: 3000,
@@ -94,6 +96,9 @@ const mockData = {
         },
         {
           id: "channel-2",
+          platforms: { longVideo: "VK Video", shortForm: "TikTok", posts: "VK" },
+          topics: ["Недвижимость"],
+          geography: ["Россия/Пермь"],
           type: "Канал",
           name: "Канал 2",
           subscribers: 18500,
@@ -116,6 +121,9 @@ const mockData = {
       suggestedPlacements: [
         {
           id: "channel-3",
+          platforms: { longVideo: "YouTube", shortForm: "YouTube Shorts", posts: "Max" },
+          topics: ["Здоровье"],
+          geography: ["Россия/Москва"],
           type: "Канал",
           name: "Канал 3",
           subscribers: 8200,
@@ -136,6 +144,9 @@ const mockData = {
         },
         {
           id: "channel-4",
+          platforms: { longVideo: "VK Video", shortForm: "VK Clips", posts: "Telegram" },
+          topics: ["Психология"],
+          geography: ["Китай/Пекин"],
           type: "Канал",
           name: "Канал 4",
           subscribers: 46000,
@@ -156,6 +167,9 @@ const mockData = {
         },
         {
           id: "channel-5",
+          platforms: { longVideo: "YouTube", shortForm: "TikTok", posts: "VK" },
+          topics: ["Авто"],
+          geography: ["Китай/Шанхай"],
           type: "Канал",
           name: "Канал 5",
           subscribers: 12500,
@@ -178,6 +192,7 @@ const mockData = {
     }
   },
   "campaignManagement": {
+    "contentType": "longVideo",
     "title": "Управление рекламной кампанией",
     "subtitle": "Рекламная кампания 1",
     "dateRange": "01.11.2026 — 30.11.2026",

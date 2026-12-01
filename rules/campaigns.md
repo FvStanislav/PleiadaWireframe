@@ -8,7 +8,7 @@
 - `BR-CAM-004` — Campaign creation is a multi-step flow with separate pages and **Назад / Далее** navigation.
 - `BR-CAM-005` — Step 1 is **Параметры РК** and contains: **Название**, **Формат контента**, **Форматы размещения**, **Бюджет**, **Даты проведения**.
 - `BR-CAM-006` — **Формат контента** is a single-choice field.
-- `BR-CAM-007` — A specific platform is not selected during campaign creation. Its selection belongs elsewhere; that interface is not yet defined.
+- `BR-CAM-007` — A specific platform is not selected on step 1. Step 2 allows selecting multiple suitable platforms; see `rules/media.md`.
 - `BR-CAM-008` — **Форматы размещения** is a multi-select dropdown whose available values depend on the selected content format.
 - `BR-CAM-009` — Additional options are not selected during campaign creation. Their selection belongs elsewhere; that interface is not yet defined.
 - `BR-CAM-010` — **Бюджет** is a monetary field.

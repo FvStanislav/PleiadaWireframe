@@ -15,4 +15,4 @@
 - `BR-FMT-011` — **Наружная реклама** supports placement formats: **Биллборд**, **Сити**, **Пиллар**, **Цифровой экран**.
 - `BR-FMT-012` — **Наружная реклама** supports additional option: **Эксклюзивность категории**.
 
-Only the content format and placement formats are selected in campaign-creation step 1. The platform and additional-option mappings remain reference data for selection elsewhere; that interface is not yet defined.
+Only the content format and placement formats are selected in campaign-creation step 1. Platforms are selected on step 2 through a multi-select, except for outdoor advertising where the field is absent. Additional-option mappings remain reference data for selection elsewhere; that interface is not yet defined.

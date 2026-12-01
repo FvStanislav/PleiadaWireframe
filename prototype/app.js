@@ -40,6 +40,9 @@ const campaignDraft = {
   dateFrom: "",
   dateTo: "",
   media: {
+    platforms: [],
+    priceFrom: "",
+    priceTo: "",
     topics: [],
     subscribersFrom: "",
     subscribersTo: "",
@@ -238,6 +241,7 @@ function renderCampaignCreateStep1() {
     saveStep1Fields();
     campaignDraft.contentType = event.target.value;
     campaignDraft.placements = [];
+    campaignDraft.media.platforms = [];
     render("campaign-create-step1");
   });
 
@@ -329,7 +333,7 @@ function syncGeographyState() {
 }
 
 function saveStep2Fields() {
-  ["subscribers", "views", "reach", "er", "err", "age"].forEach((key) => {
+  ["price", "subscribers", "views", "reach", "er", "err", "age"].forEach((key) => {
     const from = document.querySelector(`#${key}-from`);
     const to = document.querySelector(`#${key}-to`);
     if (from) campaignDraft.media[`${key}From`] = from.value;
@@ -367,6 +371,18 @@ function renderCampaignCreateStep2() {
     </div>
 
     <div class="panel form-panel">
+      ${campaignDraft.contentType && campaignDraft.contentType !== "outdoor" ? `
+      <div class="field">
+        <label>Платформы</label>
+        <details class="multi-select">
+          <summary id="platforms-summary">${multiSelectSummary(campaignDraft.media.platforms, "Все подходящие платформы")}</summary>
+          <div class="multi-select-menu" id="media-platforms-options">
+            ${checkboxOptions(mockData.campaignCreation.contentTypes[campaignDraft.contentType].platforms, campaignDraft.media.platforms)}
+          </div>
+        </details>
+        <div class="field-hint">Можно выбрать несколько платформ.</div>
+      </div>` : ""}
+      ${rangeField("Стоимость размещения", "price", 0, 100000000, 1, ", ₽")}
       <div class="field">
         <label>Тематика</label>
         <details class="multi-select">
@@ -416,6 +432,12 @@ function renderCampaignCreateStep2() {
   `;
 
   document.querySelector("#exit-campaign-create").addEventListener("click", () => render("campaigns"));
+
+  document.querySelectorAll("#media-platforms-options input[type='checkbox']").forEach((checkbox) => {
+    checkbox.addEventListener("change", () => {
+      syncRootMultiSelect("#media-platforms-options", "platforms", "#platforms-summary", "Все подходящие платформы");
+    });
+  });
 
   document.querySelectorAll("#topics-options input[type='checkbox']").forEach((checkbox) => {
     checkbox.addEventListener("change", () => {

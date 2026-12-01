@@ -1,13 +1,7 @@
 let addingPlacements = false;
 
-const placementSelectionState = {
-  ...Object.fromEntries(
-    mockData.campaignCreation.placementSelection.placements.map((placement) => [placement.id, true])
-  ),
-  ...Object.fromEntries(
-    mockData.campaignCreation.placementSelection.suggestedPlacements.map((placement) => [placement.id, false])
-  )
-};
+const placementSelectionState = {};
+let autoPickMessage = "";
 
 let suggestedSearch = "";
 let suggestedSort = "relevance";
@@ -96,7 +90,7 @@ function renderSelectionPlacementCard(placement) {
     <article class="media-card">
       <div class="media-card-header">
         <div>
-          <div class="media-card-kicker">${placement.type}</div>
+          <div class="media-card-kicker">${placement.type}${selectionPlatform(placement) ? ` · ${selectionPlatform(placement)}` : ""}</div>
           <h3>${placement.name}</h3>
         </div>
         <div class="media-card-actions">
@@ -108,7 +102,7 @@ function renderSelectionPlacementCard(placement) {
             class="selection-toggle ${isAdded ? "is-added" : ""}"
             data-placement-id="${placement.id}"
             aria-pressed="${isAdded}"
-          >${isAdded ? "Добавлено в РК" : "Добавить в РК"}</button>
+          >${isAdded ? "В корзине" : "В корзину"}</button>
         </div>
       </div>
 
@@ -129,26 +123,110 @@ function renderSelectionPlacementCard(placement) {
   `;
 }
 
+function selectionInventory() {
+  const selection = mockData.campaignCreation.placementSelection;
+  return [...selection.placements, ...selection.suggestedPlacements];
+}
+
+function selectionPlatform(placement) {
+  return placement.platforms[campaignDraft.contentType] || "";
+}
+
+function matchesSelectionFilters(placement) {
+  const filters = campaignDraft.media;
+  const within = (value, from, to) => (from === "" || value >= Number(from)) && (to === "" || value <= Number(to));
+  if (!within(placement.price, filters.priceFrom, filters.priceTo)) return false;
+  if (campaignDraft.contentType !== "outdoor" && filters.platforms.length && !filters.platforms.includes(selectionPlatform(placement))) return false;
+  for (const key of ["subscribers", "views", "reach", "er", "err"]) {
+    if (!within(placement[key], filters[`${key}From`], filters[`${key}To`])) return false;
+  }
+  if (filters.topics.length && !filters.topics.some((topic) => placement.topics.includes(topic))) return false;
+  if (filters.geography.length && !filters.geography.some((geo) => placement.geography.includes(geo))) return false;
+  // Demo fixtures show whether the requested audience exists; no audience scoring is modeled.
+  if (filters.gender.length && !filters.gender.some((gender) => placement.gender[gender === "Мужской" ? "male" : "female"] > 0)) return false;
+  if (filters.ageFrom !== "" || filters.ageTo !== "") {
+    const from = filters.ageFrom === "" ? 0 : Number(filters.ageFrom);
+    const to = filters.ageTo === "" ? 120 : Number(filters.ageTo);
+    if (!placement.age.some((group) => {
+      const bounds = group.label.match(/\d+/g).map(Number);
+      return group.count > 0 && bounds[0] <= to && (bounds[1] || 120) >= from;
+    })) return false;
+  }
+  return true;
+}
+
+function selectionBudget() {
+  const fallback = addingPlacements ? getCampaignManagement().budget : mockData.campaignCreation.placementSelection.plannedBudget;
+  return campaignDraft.budget === "" ? fallback : Math.max(0, Number(String(campaignDraft.budget).replace(/\s/g, "").replace(",", ".")) || 0);
+}
+
+function cartPlacements() {
+  return selectionInventory().filter((placement) => placementSelectionState[placement.id]);
+}
+
+function renderSelectionCart() {
+  const root = document.querySelector("#selection-cart");
+  if (!root) return;
+  const items = cartPlacements();
+  const total = items.reduce((sum, placement) => sum + placement.price, 0);
+  const remaining = selectionBudget() - total;
+  root.innerHTML = `
+    <div class="cart-heading"><h2>Корзина</h2><span>${items.length}</span></div>
+    <label class="cart-budget-label" for="selection-budget">Заданный бюджет, ₽</label>
+    <input id="selection-budget" type="number" min="0" step="1" value="${selectionBudget()}">
+    <div class="cart-totals"><div><span>Выбрано на</span><strong>${formatNumber(total)} ₽</strong></div>
+      <div class="${remaining < 0 ? "cart-over-budget" : ""}"><span>${remaining < 0 ? "Превышение" : "Остаток"}</span><strong>${formatNumber(Math.abs(remaining))} ₽</strong></div></div>
+    <button class="primary-button" id="auto-pick-placements" type="button" ${remaining <= 0 ? "disabled" : ""}>Автоподбор</button>
+    <p class="cart-hint">По заданным таргетам, платформам и стоимости в пределах остатка бюджета.</p>
+    <div class="cart-feedback" role="status">${autoPickMessage}</div>
+    <div class="cart-items">${items.length ? items.map((placement) => `
+      <div class="cart-item"><div><strong>${placement.name}</strong><small>${selectionPlatform(placement)}</small><span>${formatNumber(placement.price)} ₽</span>
+        ${matchesSelectionFilters(placement) ? "" : '<small class="cart-over-budget">Вне текущих фильтров</small>'}</div>
+        <button type="button" data-cart-remove="${placement.id}" aria-label="Убрать ${placement.name} из корзины">×</button></div>`).join("") : '<p class="cart-empty">Добавьте размещения из списка или воспользуйтесь автоподбором.</p>'}</div>`;
+  root.querySelector("#selection-budget").addEventListener("change", (event) => {
+    campaignDraft.budget = event.target.value || "0";
+    autoPickMessage = "";
+    renderSelectionCart();
+  });
+  root.querySelector("#auto-pick-placements").addEventListener("click", () => {
+    let remainingBudget = selectionBudget() - cartPlacements().reduce((sum, placement) => sum + placement.price, 0);
+    let added = 0;
+    selectionInventory().filter(matchesSelectionFilters).sort((a, b) => b.relevance - a.relevance).forEach((placement) => {
+      if (!placementSelectionState[placement.id] && placement.price <= remainingBudget) {
+        placementSelectionState[placement.id] = true;
+        remainingBudget -= placement.price;
+        added++;
+      }
+    });
+    autoPickMessage = added ? `Добавлено размещений: ${added}` : "Подходящих размещений в пределах остатка бюджета нет.";
+    refreshPlacementSelection();
+  });
+  root.querySelectorAll("[data-cart-remove]").forEach((button) => button.addEventListener("click", () => {
+    placementSelectionState[button.dataset.cartRemove] = false;
+    autoPickMessage = "";
+    refreshPlacementSelection();
+  }));
+}
+
+function refreshPlacementSelection() {
+  renderSuggestedPlacements();
+  renderSelectionCart();
+}
+
 function bindPlacementToggleButtons(root = document) {
   root.querySelectorAll(".selection-toggle").forEach((button) => {
     button.addEventListener("click", () => {
       const id = button.dataset.placementId;
       placementSelectionState[id] = !placementSelectionState[id];
-      button.classList.toggle("is-added", placementSelectionState[id]);
-      button.textContent = placementSelectionState[id] ? "Добавлено в РК" : "Добавить в РК";
-      button.setAttribute("aria-pressed", String(placementSelectionState[id]));
+      autoPickMessage = "";
+      refreshPlacementSelection();
     });
   });
 }
 
 function getSuggestedPlacements() {
-  const selection = mockData.campaignCreation.placementSelection;
   const query = suggestedSearch.trim().toLowerCase();
-  const items = selection.suggestedPlacements.filter((placement) =>
-    placement.name.toLowerCase().includes(query)
-  );
-
-  return items.sort((a, b) => {
+  return selectionInventory().filter(matchesSelectionFilters).filter((placement) => placement.name.toLowerCase().includes(query)).sort((a, b) => {
     if (suggestedSort === "subscribers") return b.subscribers - a.subscribers;
     if (suggestedSort === "views") return b.views - a.views;
     if (suggestedSort === "price") return a.price - b.price;
@@ -169,8 +247,6 @@ function renderSuggestedPlacements() {
 }
 
 renderCampaignCreateStep3 = function () {
-  const selection = mockData.campaignCreation.placementSelection;
-
   screen.innerHTML = `
     <div class="wizard-header">
       <div>
@@ -202,29 +278,12 @@ renderCampaignCreateStep3 = function () {
       </div>
     </div>
 
-    <div class="selection-budget-grid">
-      <div class="selection-budget-card">
-        <span>Запланированный бюджет</span>
-        <strong>${formatNumber(selection.plannedBudget)} ₽</strong>
-      </div>
-      <div class="selection-budget-card">
-        <span>Предварительный бюджет</span>
-        <strong>${formatNumber(selection.preliminaryBudget)} ₽</strong>
-      </div>
-    </div>
-
-    <section class="selection-section">
-      <div class="selection-section-header">
-        <h2>Подобрали для вас размещения:</h2>
-      </div>
-      <div class="media-card-list">
-        ${selection.placements.map(renderSelectionPlacementCard).join("")}
-      </div>
-    </section>
-
+    <div class="placement-planner">
+      <aside class="selection-cart" id="selection-cart" aria-label="Планирование размещений"></aside>
+      <div class="selection-catalog">
     <section class="selection-section suggested-section">
       <div class="selection-section-header suggested-header">
-        <h2>Могут подойти:</h2>
+        <h2>Подходящие размещения</h2>
         <div class="suggested-controls">
           <input
             id="suggested-search"
@@ -244,6 +303,8 @@ renderCampaignCreateStep3 = function () {
       </div>
       <div class="media-card-list" id="suggested-media-list"></div>
     </section>
+      </div>
+    </div>
 
     <div class="wizard-actions">
       <button class="secondary-button" id="campaign-back-step2">Назад</button>
@@ -256,8 +317,7 @@ renderCampaignCreateStep3 = function () {
   document.querySelector("#campaign-next-step4").addEventListener("click", renderCampaignCreateStep4);
 
   adaptPlacementAddition();
-  bindPlacementToggleButtons(screen);
-  renderSuggestedPlacements();
+  refreshPlacementSelection();
 
   document.querySelector("#suggested-search").addEventListener("input", (event) => {
     suggestedSearch = event.target.value;

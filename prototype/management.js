@@ -116,6 +116,9 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
   document.querySelector("#management-back").addEventListener("click", () => render("campaigns"));
   document.querySelector("#add-placements").addEventListener("click", () => {
     addingPlacements = true;
+    if (campaignDraft.contentType !== management.contentType) campaignDraft.media.platforms = [];
+    campaignDraft.contentType = management.contentType;
+    campaignDraft.budget = String(management.budget);
     render("campaign-create-step2");
   });
   document.querySelector("#open-creatives").addEventListener("click", renderCampaignCreatives);
