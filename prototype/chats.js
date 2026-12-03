@@ -5,6 +5,7 @@ const chatParties = [
 ];
 
 // A sent request enables contact; pressing contact creates one shared conversation.
+let chatMessageSequence = 0;
 const createdChatParties = new Set();
 const chatMessages = {};
 const chatViewState = { advertiser: { partyId: null }, publisher: { partyId: null } };
@@ -20,8 +21,7 @@ function chatPartyLabel(party, workspace) {
   const organizationId = workspace === "publisher" ? party.advertiserOrganizationId : party.publisherOrganizationId;
   const organization = typeof organizations === "undefined" ? null : organizations.find((item) => item.id === organizationId);
   const name = organization?.name || (workspace === "publisher" ? (party.publisherName || party.advertiserName) : (party.advertiserName || party.publisherName));
-  const contact = party.isConversation ? conversationContact(party, workspace === "publisher" ? "advertiser" : "publisher") : null;
-  return contact && !contact.general ? `${name} · ${contact.name}` : name;
+  return name;
 }
 
 function chatPartyForChannel(channelId) {
@@ -67,14 +67,20 @@ function chatAllTopics() {
   return result;
 }
 
-function chatPartyTopics(partyId) {
+function chatPartyTopics(partyId, workspace) {
   const party = chatParties.find((party) => party.id === partyId);
   if (!party) return [];
-  return chatAllTopics().filter((topic) => topic.requestSent && (party.isConversation ? conversationIdForTopic(topic) === partyId : topic.partyId === partyId));
+  return chatAllTopics().filter((topic) => {
+    if (!topic.requestSent) return false;
+    if (!party.isConversation) return topic.partyId === partyId;
+    if (!workspace) return conversationIdForTopic(topic) === partyId;
+    return topic.partyId === party.basePartyId && topicContactPair(topic)[workspace] === party[`${workspace}ContactId`];
+  });
 }
 
 function chatDraft(workspace, partyId) {
-  const key = `${workspace}|${partyId}`;
+  const party = chatParties.find((party) => party.id === partyId);
+  const key = `${workspace}|${party?.basePartyId || partyId}|${party?.[`${workspace}ContactId`] || ""}`;
   if (!chatDrafts[key]) chatDrafts[key] = { text: "", referenceId: null };
   return chatDrafts[key];
 }
@@ -84,7 +90,7 @@ function chatReference(topic) {
 }
 
 function renderChatMessages(workspace, partyId) {
-  const items = chatMessages[partyId] || [];
+  const items = chatVisibleConversations(workspace, partyId).flatMap((party) => chatMessages[party.id] || []).sort((a,b) => a.sequence - b.sequence);
   if (!items.length) return '<div class="chat-empty-messages">Здесь пока нет сообщений. Начните общение с контрагентом.</div>';
   return items.map((item) => {
     const topic = chatAllTopics().find((topic) => topic.id === item.referenceId);
@@ -97,10 +103,10 @@ function renderChatMessages(workspace, partyId) {
 function renderChatConversation(workspace, partyId) {
   const party = chatParties.find((party) => party.id === partyId);
   const draft = chatDraft(workspace, partyId);
-  const reference = chatPartyTopics(partyId).find((topic) => topic.id === draft.referenceId);
-  return `<div class="chat-conversation-header"><div><span class="chat-eyebrow">Контрагент</span><h2>${chatEscape(chatPartyLabel(party, workspace))}</h2><p class="chat-contact-caption">${chatEscape(conversationContactCaption(party))}</p></div></div>
-    <details class="chat-shared-placements"><summary>Совместные размещения · ${chatPartyTopics(partyId).length}</summary>
-      ${chatPartyTopics(partyId).map((topic) => `<div class="chat-shared-placement">${chatReference(topic)}<small>${chatEscape(topic.campaign)} · ${chatEscape(topic.status)} · ${chatEscape(topic.amount)}${topic.date ? ` · ${chatEscape(topic.date)}` : ""}</small><button type="button" class="secondary-button" data-attach-placement="${chatEscape(topic.id)}">В сообщение</button></div>`).join("")}</details>
+  const reference = chatPartyTopics(partyId, workspace).find((topic) => topic.id === draft.referenceId);
+  return `<div class="chat-conversation-header"><div><span class="chat-eyebrow">Контрагент</span><h2>${chatEscape(chatPartyLabel(party, workspace))}</h2>${renderOwnContactSelector(party, workspace)}</div></div>
+    <details class="chat-shared-placements"><summary>Совместные размещения · ${chatPartyTopics(partyId, workspace).length}</summary>
+      ${chatPartyTopics(partyId, workspace).map((topic) => `<div class="chat-shared-placement">${chatReference(topic)}<small>${chatEscape(topic.campaign)} · ${chatEscape(topic.status)} · ${chatEscape(topic.amount)}${topic.date ? ` · ${chatEscape(topic.date)}` : ""}</small><button type="button" class="secondary-button" data-attach-placement="${chatEscape(topic.id)}">В сообщение</button></div>`).join("")}</details>
     <div class="chat-message-list" aria-label="Переписка">${renderChatMessages(workspace, partyId)}</div>
     <form class="chat-compose">
       <div class="chat-compose-body">
@@ -118,12 +124,15 @@ function chatBelongsToCurrentOrganization(party, workspace) {
 
 function renderChatsWorkspace(workspace) {
   accountPage = () => renderChatsWorkspace(workspace);
-  const available = chatParties.filter((party) => party.isConversation && chatBelongsToCurrentOrganization(party, workspace) && createdChatParties.has(party.id));
+  const conversations = chatParties.filter((party) => party.isConversation && chatBelongsToCurrentOrganization(party, workspace) && createdChatParties.has(party.id));
+  const groups = new Map();
+  conversations.forEach((party) => { if (!groups.has(party.basePartyId) || party.id === chatViewState[workspace].partyId) groups.set(party.basePartyId,party); });
+  const available = [...groups.values()];
   const state = chatViewState[workspace];
   if (!available.some((party) => party.id === state.partyId)) state.partyId = available[0]?.id || null;
   screen.innerHTML = `<div class="chat-page"><div class="page-header"><h1>Чаты</h1><p>Общая переписка и все совместные размещения с каждым контрагентом.</p></div>
     ${available.length ? `<div class="chat-workspace"><aside class="chat-counterparty-column"><div class="chat-column-heading">Контрагенты <span>${available.length}</span></div>
-      ${available.map((party) => `<button class="chat-party-button ${party.id === state.partyId ? "selected" : ""}" type="button" data-chat-party="${party.id}"><span class="chat-party-avatar">${chatEscape(party.initials)}</span><span class="chat-party-summary"><strong>${chatEscape(chatPartyLabel(party, workspace))}</strong><small>Совместных размещений: ${chatPartyTopics(party.id).length}</small></span></button>`).join("")}
+      ${available.map((party) => `<button class="chat-party-button ${party.id === state.partyId ? "selected" : ""}" type="button" data-chat-party="${party.id}"><span class="chat-party-avatar">${chatEscape(party.initials)}</span><span class="chat-party-summary"><strong>${chatEscape(chatPartyLabel(party, workspace))}</strong><small>Переписка с организацией</small></span></button>`).join("")}
       </aside><section class="chat-conversation-panel">${renderChatConversation(workspace, state.partyId)}</section></div>` : '<div class="panel chat-empty-state"><h2>Чатов пока нет</h2><p>После отправки заявки нажмите «Связаться» в размещении или заявке, чтобы начать общение с контрагентом.</p></div>'}</div>`;
   screen.querySelectorAll("[data-chat-party]").forEach((button) => button.addEventListener("click", () => {
     state.partyId = button.dataset.chatParty;
@@ -132,12 +141,20 @@ function renderChatsWorkspace(workspace) {
   if (state.partyId) {
     const draft = chatDraft(workspace, state.partyId);
     const textarea = screen.querySelector("textarea");
+    screen.querySelector("#chat-own-contact")?.addEventListener("change", (event) => {
+      state.partyId = event.target.value;
+      renderChatsWorkspace(workspace);
+    });
     textarea.addEventListener("input", () => { draft.text = textarea.value; });
     screen.querySelector(".chat-compose").addEventListener("submit", (event) => {
       event.preventDefault();
       const message = textarea.value.trim();
       if (!message && !draft.referenceId) return;
-      chatMessages[state.partyId].push({ side: workspace, author: currentAccount(workspace).members.find((member) => member.id === currentAccount(workspace).currentMemberId)?.name || "Сотрудник", organizationName: currentAccount(workspace).name, time: new Date().toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"}), text: message, referenceId: draft.referenceId });
+      const reference = chatAllTopics().find((topic) => topic.id === draft.referenceId);
+      const incomingRoutes = chatVisibleConversations(workspace, state.partyId).flatMap((party) => (chatMessages[party.id] || []).filter((item) => item.side !== workspace).map((item) => ({id:party.id,sequence:item.sequence}))).sort((a,b) => b.sequence-a.sequence);
+      const targetId = reference ? ensureTopicConversation(reference) : (incomingRoutes[0]?.id || state.partyId);
+      if (!createdChatParties.has(targetId)) { createdChatParties.add(targetId); chatMessages[targetId] = []; }
+      chatMessages[targetId].push({ sequence: ++chatMessageSequence, side: workspace, author: currentAccount(workspace).members.find((member) => member.id === currentAccount(workspace).currentMemberId)?.name || "Сотрудник", organizationName: currentAccount(workspace).name, time: new Date().toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"}), text: message, referenceId: draft.referenceId });
       draft.text = "";
       draft.referenceId = null;
       renderChatsWorkspace(workspace);
@@ -210,3 +227,23 @@ function openMiniChatForRequest(requestId) {
 }
 
 function closeChatMini() { document.querySelector("#chat-mini-root")?.remove(); }
+
+function chatVisibleConversations(workspace, partyId) {
+  const selected = chatParties.find((party) => party.id === partyId);
+  return chatParties.filter((party) => party.isConversation && createdChatParties.has(party.id) && party.basePartyId === selected.basePartyId && party[`${workspace}ContactId`] === selected[`${workspace}ContactId`] && chatBelongsToCurrentOrganization(party,workspace));
+}
+function renderOwnContactSelector(party, workspace) {
+  const choices = chatParties.filter((item) => item.isConversation && item.basePartyId === party.basePartyId && createdChatParties.has(item.id) && chatBelongsToCurrentOrganization(item,workspace));
+  const unique = [...new Map(choices.map((item) => [item[`${workspace}ContactId`],item])).values()];
+  if (unique.length < 2) return `<p class="chat-contact-caption">${chatEscape(conversationContactCaption(party,workspace))} · видно только вам</p>`;
+  return `<label class="chat-contact-caption">Наш контакт <select id="chat-own-contact">${unique.map((item) => `<option value="${item.id}" ${item[`${workspace}ContactId`] === party[`${workspace}ContactId`] ? "selected" : ""}>${chatEscape(conversationContact(item,workspace).name)}</option>`).join("")}</select> · видно только вам</label>`;
+}
+function ensureTopicConversation(topic) {
+  const id = conversationIdForTopic(topic);
+  if (!chatParties.some((party) => party.id === id)) {
+    const pair = topicContactPair(topic);
+    const base = baseChatParty(topic);
+    chatParties.push({...base,id,basePartyId:base.id,isConversation:true,advertiserContactId:pair.advertiser,publisherContactId:pair.publisher});
+  }
+  return id;
+}

@@ -20,9 +20,11 @@
 - `BR-ORG-010` — Each account starts with a general contact covering the organization. Additional named contacts can represent legal entities, groups of publisher channels and teams of employees.
 - `BR-ORG-011` — A contact has a name, participating employees, and optional legal-entity/channel scope. An empty scope means no restriction. The general contact remains available across the account's legal entities/channels.
 - `BR-ORG-012` — The account can use one contact for all work or multiple contacts where separate communication is needed. A contact has no independent balance or documents.
-- `BR-ORG-013` — Before entering a placement conversation, the user can choose the sending and receiving contacts from those applicable to the placement. If only one pair is available, **Связаться** opens it directly. The chooser confirms contact creation without sending a message.
-- `BR-ORG-014` — Switching the financial legal context does not itself split a chat. Conversation identity depends on the selected pair of contacts.
+- `BR-ORG-013` — Before entering a placement conversation, the user can choose only their own applicable contact. If only one own contact is available, **Связаться** opens directly. The counterpart’s contacts are private and selected internally, not by the initiator.
+- `BR-ORG-014` — Switching the financial legal context does not itself split a chat. The organization conversation is viewed through the current side’s private contact; the counterpart’s partition is not exposed.
 
 ## Wireframe scope
 
 All settings, selections, financial values, file metadata and messages are browser-session fixtures. Authentication, real permissions, invitations, file upload, settlement and document generation are not implemented. Fixture matching illustrates contact applicability; production precedence for overlapping contact scopes remains unspecified. Existing conversation histories are preserved when contact settings or placement contact choices change; no automatic history merge is implemented. Historical message links remain accessible as record references.
+
+Contact names, membership and partition settings are private to the owning account. The counterparty sees the organization identity, not internal contact names or choices. Different private groups on one side do not force the other side to maintain separate visible contacts or duplicate organization entries.

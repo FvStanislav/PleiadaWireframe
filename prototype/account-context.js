@@ -60,7 +60,7 @@ function renderCampaignLegalContext(campaignId) {
 }
 
 function renderAccountContacts(account) {
-  return `<section class="panel organization-panel"><div class="organization-heading"><div><h2>Контакты для связи</h2><p>Используйте общий контакт или разделяйте общение по юрлицам, каналам и командам. Баланс и документы относятся к юрлицу, а переписка — к паре контактов.</p></div><button class="primary-button" id="add-account-contact">Добавить контакт</button></div>
+  return `<section class="panel organization-panel"><div class="organization-heading"><div><h2>Контакты для связи</h2><p>Используйте общий контакт или разделяйте общение по юрлицам, каналам и командам. Баланс и документы относятся к юрлицу. Контакты распределяют переписку внутри вашей организации; их названия не видны контрагентам.</p></div><button class="primary-button" id="add-account-contact">Добавить контакт</button></div>
     ${account.contacts.map((contact) => `<article class="organization-member"><div><strong>${organizationEscape(contact.name)}</strong><small>${contact.general ? "По умолчанию для всей организации" : `Юрлица: ${contact.legalEntityIds.length ? contact.legalEntityIds.map((id) => organizationEscape(account.legalEntities.find((entity) => entity.id === id)?.name || "")).join(", ") : "все"} · Каналы: ${contact.channels.length ? contact.channels.map(organizationEscape).join(", ") : "все"}`}</small><small>Сотрудники: ${contact.memberIds.map((id) => organizationEscape(account.members.find((member) => member.id === id)?.name || "")).join(", ") || "не назначены"}</small></div><button class="secondary-button" data-edit-contact="${contact.id}">Настроить</button></article>`).join("")}</section>`;
 }
 function bindAccountContacts(account, workspace) {
@@ -123,8 +123,8 @@ function conversationContact(party, side) {
   const account = organizations.find((account) => account.id === party[`${side}OrganizationId`]);
   return account?.contacts.find((contact) => contact.id === party[`${side}ContactId`]) || {name:"Общий контакт",general:true};
 }
-function conversationContactCaption(party) {
-  return `${conversationContact(party,"advertiser").name} ↔ ${conversationContact(party,"publisher").name}`;
+function conversationContactCaption(party, workspace) {
+  return `Наш контакт: ${conversationContact(party, workspace).name}`;
 }
 function canUseConversationContact(account, contact) {
   const member = account.members.find((member) => member.id === account.currentMemberId);
@@ -136,35 +136,32 @@ function placementContactSummary(placementId) {
   const pair = topicContactPair(topic);
   const base = baseChatParty(topic);
   const party = {...base,advertiserContactId:pair.advertiser,publisherContactId:pair.publisher};
-  return `Связь: ${organizationEscape(conversationContactCaption(party))}`;
+  return `Связь: ${organizationEscape(conversationContactCaption(party,"advertiser"))}`;
 }
 function beginContactForTopic(workspace, topic) {
   if (!topic.requestSent) return;
   const base = baseChatParty(topic);
   if (!base || !chatBelongsToCurrentOrganization(base,workspace)) return;
   const own = currentAccount(workspace);
-  const otherSide = workspace === "advertiser" ? "publisher" : "advertiser";
-  const other = organizations.find((account) => account.id === base[`${otherSide}OrganizationId`]);
   const ownContacts = availableTopicContacts(own,topic,workspace).filter((contact) => canUseConversationContact(own,contact));
-  const otherContacts = availableTopicContacts(other,topic,otherSide);
   if (!ownContacts.length) {
     const modal = organizationDialog("Нет доступа к переписке", '<p>Для этого размещения вам не назначен подходящий контакт. Обратитесь к владельцу аккаунта.</p>');
     modal.querySelector("form").onsubmit = (event) => {event.preventDefault();modal.remove();};
     return;
   }
-  const open = (ownId,otherId) => {
-    topicContactAssignments[topic.id] = {...topicContactPair(topic),[workspace]:ownId,[otherSide]:otherId};
+  const open = (ownId) => {
+    topicContactAssignments[topic.id] = {...topicContactPair(topic),[workspace]:ownId};
     const pair = topicContactAssignments[topic.id];
     const id = conversationIdForTopic(topic);
     if (!chatParties.some((party) => party.id === id)) chatParties.push({...base,id,basePartyId:base.id,isConversation:true,advertiserContactId:pair.advertiser,publisherContactId:pair.publisher});
     openChatInSection(workspace,id,topic.id);
   };
   const selected = topicContactPair(topic);
-  if (ownContacts.length === 1 && otherContacts.length === 1) {open(ownContacts[0].id,otherContacts[0].id);return;}
+  if (ownContacts.length === 1) {open(ownContacts[0].id);return;}
   const options = (contacts,id) => contacts.map((contact) => `<option value="${contact.id}" ${id === contact.id ? "selected" : ""}>${organizationEscape(contact.name)}</option>`).join("");
-  const modal = organizationDialog("Связаться по размещению", `<p>${organizationEscape(topic.channel)} · ${organizationEscape(topic.label)}</p><label class="organization-field">От нашего контакта<select name="own">${options(ownContacts,selected[workspace])}</select></label><label class="organization-field">Контакт контрагента<select name="other">${options(otherContacts,selected[otherSide])}</select></label><p class="organization-hint">Откроется общая переписка выбранных контактов со ссылкой на размещение. Сообщение не отправится автоматически.</p>`);
+  const modal = organizationDialog("Связаться по размещению", `<p>${organizationEscape(topic.channel)} · ${organizationEscape(topic.label)}</p><label class="organization-field">От нашего контакта<select name="own">${options(ownContacts,selected[workspace])}</select></label><p class="organization-hint">Откроется переписка с организацией от вашего контакта, со ссылкой на размещение. Контрагент не видит ваше внутреннее разделение. Сообщение не отправится автоматически.</p>`);
   modal.querySelector('[type="submit"]').textContent = "Связаться";
-  modal.querySelector("form").onsubmit = (event) => {event.preventDefault();const ownId=modal.querySelector('[name="own"]').value;const otherId=modal.querySelector('[name="other"]').value;modal.remove();open(ownId,otherId);};
+  modal.querySelector("form").onsubmit = (event) => {event.preventDefault();const ownId=modal.querySelector('[name="own"]').value;modal.remove();open(ownId);};
 }
 
 const originalLegalPublisherDetail = renderPublisherRequestDetail;
@@ -181,7 +178,7 @@ renderPublisherRequestDetail = function(requestId, panel = "") {
   if (topic) {
     const pair = topicContactPair(topic);
     const party = {...baseChatParty(topic), advertiserContactId:pair.advertiser, publisherContactId:pair.publisher};
-    node.insertAdjacentHTML("beforeend", `<small>Связь: ${organizationEscape(conversationContactCaption(party))}</small>`);
+    node.insertAdjacentHTML("beforeend", `<small>Связь: ${organizationEscape(conversationContactCaption(party,"publisher"))}</small>`);
   }
   node.querySelector("button")?.addEventListener("click", () => {legalContext.publisher=entity.id;updateLegalHeader("publisher");renderPublisherRequestDetail(requestId,panel);});
 };

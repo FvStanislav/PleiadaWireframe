@@ -8,7 +8,7 @@ Organizations, user access and organization-to-organization communication.
 
 ## Current task
 
-The head counterparty account has employee logins and legal entities as parallel branches. Header legal selection changes fixture balance, contract, transactions and documents. Existing campaigns/requests retain their bound legal entity and show context/mismatch. Contacts can cover all work or be scoped to legal entities/channels/teams; conversations are keyed by chosen contact pairs.
+The head counterparty account has employee logins and legal entities as parallel branches. Header legal selection changes fixture balance, contract, transactions and documents. Existing campaigns/requests retain their bound legal entity and show context/mismatch. Contacts can cover all work or be scoped to legal entities/channels/teams; contact names and selection are private to each side. The chat list groups by counterpart organization; a private own-contact selector combines routes across hidden remote groups.
 
 ## Last accepted state
 
