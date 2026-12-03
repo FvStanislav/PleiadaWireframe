@@ -37,6 +37,28 @@ jobs:
           path: ./prototype
           name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
 
+      - name: Wait for Pages artifact availability
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          node <<'NODE'
+          (async () => {
+            const url = `${process.env.GITHUB_API_URL}/repos/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}/artifacts?per_page=100`;
+            for (let attempt = 0; attempt < 24; attempt++) {
+              const response = await fetch(url, {headers: {Authorization: `Bearer ${process.env.GH_TOKEN}`, Accept: 'application/vnd.github+json'}});
+              if (!response.ok) throw new Error(`Artifact lookup failed: ${response.status}`);
+              const data = await response.json();
+              const matches = data.artifacts.filter(item => item.name === process.env.PAGES_ARTIFACT && !item.expired);
+              if (matches.length === 1) { console.log('Pages artifact is available.'); return; }
+              if (matches.length > 1) throw new Error('Duplicate Pages artifacts.');
+              console.log('Waiting for Pages artifact metadata.');
+              await new Promise(resolve => setTimeout(resolve, 5000));
+            }
+            throw new Error('Pages artifact metadata did not become available.');
+          })().catch(error => { console.error(error.message); process.exitCode = 1; });
+          NODE
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
