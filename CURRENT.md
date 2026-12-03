@@ -8,7 +8,7 @@ Organizations, user access and organization-to-organization communication.
 
 ## Current task
 
-**Профиль и организации** now shows organizations, users, per-user general permissions, individual campaign grants, chat-history access and multiple legal entities. These are session-only UX records; authentication and authorization enforcement remain out of scope.
+The root is a counterparty account. **Аккаунт организации** opens this account directly, with employees/access settings and legal entities as parallel branches. Campaigns, conversations, transactions and documents belong to the account. The personal-profile organization creation/switcher is removed. The sidebar distinguishes account name from the current employee.
 
 ## Last accepted state
 

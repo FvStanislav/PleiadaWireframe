@@ -2,11 +2,11 @@ const organizationPermissionLabels = {
   campaigns: "Управление РК", reports: "Отчёты", money: "Деньги", documents: "Документы", chatHistory: "История чата"
 };
 const organizations = [
-  { id: "org-advertiser", name: "Диваны", workspace: "advertiser", campaignIds: ["campaign-1", "campaign-2", "campaign-3"], legalEntities: ["ООО «Диваны»", "ИП Иванов"], members: [
+  { id: "org-advertiser", name: "Диваны", workspace: "advertiser", currentMemberId: "member-1", transactions: [], campaignIds: ["campaign-1", "campaign-2", "campaign-3"], legalEntities: ["ООО «Диваны»", "ИП Иванов"], members: [
     { id: "member-1", name: "Алексей", email: "alexey@example.com", permissions: { campaigns: true, reports: true, money: true, documents: true, chatHistory: true }, campaignIds: ["campaign-1", "campaign-2", "campaign-3"] },
     { id: "member-2", name: "Елена", email: "elena@example.com", permissions: { campaigns: true, reports: true, money: false, documents: false, chatHistory: false }, campaignIds: ["campaign-1"] }
   ] },
-  { id: "org-publisher", name: "Media Group", workspace: "publisher", campaignIds: ["campaign-1", "campaign-3"], legalEntities: ["ООО «Медиа Групп»"], members: [
+  { id: "org-publisher", name: "Media Group", workspace: "publisher", currentMemberId: "member-3", transactions: [], campaignIds: ["campaign-1", "campaign-3"], legalEntities: ["ООО «Медиа Групп»"], members: [
     { id: "member-3", name: "Мария", email: "maria@example.com", permissions: { campaigns: true, reports: true, money: true, documents: true, chatHistory: true }, campaignIds: ["campaign-1", "campaign-3"] }
   ] }
 ];
@@ -20,17 +20,22 @@ function renderOrganizations(workspace = "advertiser") {
   const organization = available.find((organization) => organization.id === organizationView[workspace]) || available[0];
   organizationView[workspace] = organization.id;
   screen.innerHTML = `<div class="organization-page">
-    <div class="page-header-row"><div class="page-header"><h1>Профиль и организации</h1><p>Команда, доступы и юридические лица организации.</p></div><button class="secondary-button" id="create-organization">Создать организацию</button></div>
-    <label class="organization-selector">Организация<select id="organization-select">${available.map((item) => `<option value="${item.id}" ${item.id === organization.id ? "selected" : ""}>${organizationEscape(item.name)}</option>`).join("")}</select></label>
-    <section class="panel organization-panel"><div class="organization-heading"><div><h2>${organizationEscape(organization.name)}</h2><p>Организация объединяет сотрудников и юрлица. Общение с контрагентами ведётся от имени организации.</p></div><button class="primary-button" id="add-organization-member">Создать аккаунт</button></div>
+    <div class="page-header"><h1>Аккаунт организации</h1><p>${organizationEscape(organization.name)} · ID ${organization.id}</p></div>
+    <section class="panel organization-panel"><h2>Головной аккаунт контрагента</h2><p>Здесь собраны сотрудники, юридические лица и вся работа организации.</p>
+      <div class="organization-account-links"><button class="secondary-button" data-account-section="campaigns">${workspace === "publisher" ? "Заявки и размещения" : "Рекламные кампании"}</button><button class="secondary-button" data-account-section="chats">Чаты с контрагентами</button><button class="secondary-button" data-account-section="billing">Транзакции и документы</button></div>
+    </section>
+    <section class="panel organization-panel"><div class="organization-heading"><div><h2>Сотрудники</h2><p>Личные аккаунты сотрудников получают доступ к этому кабинету с заданными правами.</p></div><button class="primary-button" id="add-organization-member">Добавить сотрудника</button></div>
       <h3>Пользователи и доступы</h3><div class="organization-members">${organization.members.length ? organization.members.map((member) => `<article class="organization-member"><div><strong>${organizationEscape(member.name)}</strong><small>${organizationEscape(member.email)}</small><p>${Object.entries(organizationPermissionLabels).filter(([key]) => member.permissions[key]).map(([,label]) => label).join(" · ") || "Права не выданы"}</p><small>Доступно РК: ${member.campaignIds.length}</small></div><button class="secondary-button" data-edit-member="${member.id}">Настроить доступ</button></article>`).join("") : '<p>Пользователей пока нет.</p>'}</div>
     </section>
-    <section class="panel organization-panel"><div class="organization-heading"><h2>Юридические лица</h2><button class="secondary-button" id="add-legal-entity">Добавить юрлицо</button></div><p>Несколько юрлиц могут входить в одну организацию и использовать общий чат с контрагентом.</p><div>${organization.legalEntities.map((name) => `<div class="organization-legal-entity">${organizationEscape(name)}</div>`).join("") || '<p>Юрлица пока не добавлены.</p>'}</div></section>
+    <section class="panel organization-panel"><div class="organization-heading"><h2>Юридические лица</h2><button class="secondary-button" id="add-legal-entity">Добавить юрлицо</button></div><p>Юрлица используются внутри этого аккаунта для оформления работы. Добавление юрлица не создаёт новый кабинет или отдельный чат.</p><div>${organization.legalEntities.map((name) => `<div class="organization-legal-entity">${organizationEscape(name)}</div>`).join("") || '<p>Юрлица пока не добавлены.</p>'}</div></section>
   </div>`;
-  screen.querySelector("#organization-select").addEventListener("change", (event) => { organizationView[workspace] = event.target.value; renderOrganizations(workspace); });
-  screen.querySelector("#create-organization").onclick = () => organizationNameDialog("Новая организация", (name) => {
-    const item = { id: `org-${Date.now()}`, name, workspace, campaignIds: [], legalEntities: [], members: [] };
-    organizations.push(item); organizationView[workspace] = item.id; renderOrganizations(workspace);
+  renderCounterpartyIdentity(workspace);
+  screen.querySelectorAll("[data-account-section]").forEach((button) => {
+    button.onclick = () => {
+      const section = button.dataset.accountSection;
+      if (workspace === "publisher") renderPublisherScreen(section === "campaigns" ? "requests" : section === "billing" ? "publisher-billing" : section);
+      else render(section);
+    };
   });
   screen.querySelector("#add-legal-entity").onclick = () => organizationNameDialog("Добавить юридическое лицо", (name) => { organization.legalEntities.push(name); renderOrganizations(workspace); });
   screen.querySelector("#add-organization-member").onclick = () => organizationMemberDialog(organization, null, workspace);
@@ -71,3 +76,13 @@ function organizationMemberDialog(organization, member, workspace) {
     modal.remove(); renderOrganizations(workspace);
   };
 }
+
+function renderCounterpartyIdentity(workspace) {
+  const account = organizations.find((item) => item.id === organizationView[workspace]);
+  const member = account.members.find((item) => item.id === account.currentMemberId);
+  document.querySelector("#account-name").textContent = account.name;
+  const label = document.querySelector("#account-member");
+  if (label) label.textContent = member ? `Сотрудник: ${member.name}` : "";
+}
+
+renderCounterpartyIdentity("advertiser");

@@ -1,6 +1,5 @@
 .organization-page { max-width: 1050px; }
-.organization-selector { display: grid; gap: 8px; max-width: 380px; margin-bottom: 24px; font-size: 13px; }
-.organization-selector select, .organization-field input { width: 100%; padding: 11px; border: 1px solid #d9dde5; border-radius: 8px; font: inherit; background: #fff; }
+.organization-field input { width: 100%; padding: 11px; border: 1px solid #d9dde5; border-radius: 8px; font: inherit; background: #fff; }
 .organization-panel { margin-bottom: 22px; }
 .organization-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 20px; }
 .organization-heading h2 { margin: 0; }
@@ -17,3 +16,6 @@
 .organization-hint { color: #687083; font-size: 12px; }
 .organization-dialog-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 22px; }
 @media (max-width: 900px) { .organization-heading, .organization-member { flex-wrap: wrap; } }
+
+.organization-account-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.account-member { font-size: 11px; color: #687083; margin-top: 5px; }

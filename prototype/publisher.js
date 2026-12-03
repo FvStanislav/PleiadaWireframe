@@ -4,7 +4,7 @@ const publisherSections = [
   { key: "calendar", title: "Календарь" },
   { key: "chats", title: "Чаты" },
   { key: "channels", title: "Управление каналами" },
-  { key: "publisher-profile", title: "Профиль и организации" },
+  { key: "publisher-profile", title: "Аккаунт организации" },
   { key: "publisher-billing", title: "Платежи и документы" },
   { key: "publisher-help", title: "Помощь" }
 ];
@@ -163,7 +163,8 @@ function renderPublisherSidebar(activeKey) {
     <div class="account-card">
       <div class="account-avatar">FV</div>
       <div class="account-main">
-        <div class="account-name">${mockData.client.nickname}</div>
+        <div class="account-name" id="account-name"></div>
+        <div class="account-member" id="account-member"></div>
         <div class="account-balance-label">Баланс</div>
         <div class="account-balance">${mockData.client.balance}</div>
       </div>
@@ -178,6 +179,7 @@ function renderPublisherSidebar(activeKey) {
     `).join("")}
   `;
 
+  renderCounterpartyIdentity("publisher");
   document.querySelectorAll("[data-publisher-screen]").forEach((item) => {
     item.addEventListener("click", () => renderPublisherScreen(item.dataset.publisherScreen));
   });
@@ -701,6 +703,7 @@ workspaceSwitch.addEventListener("click", () => {
     document.body.removeAttribute("data-workspace");
     workspaceSwitch.textContent = "Кабинет паблишера";
     sidebar.replaceChildren(...advertiserSidebarNodes);
+    renderCounterpartyIdentity("advertiser");
     render("campaigns");
     return;
   }
