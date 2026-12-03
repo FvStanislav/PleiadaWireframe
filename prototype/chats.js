@@ -1,7 +1,7 @@
 const chatParties = [
-  { id: "media-group", advertiserName: "Media Group", publisherName: "ООО «Диваны»", advertiser: true, publisher: true, initials: "MG" },
-  { id: "content-studio", advertiserName: "Студия Контент", advertiser: true, publisher: false, initials: "СК" },
-  { id: "vector", publisherName: "Агентство «Вектор»", advertiser: false, publisher: true, initials: "В" }
+  { id: "media-group", advertiserOrganizationId: "org-advertiser", publisherOrganizationId: "org-publisher", advertiserName: "Media Group", publisherName: "Диваны", advertiser: true, publisher: true, initials: "MG" },
+  { id: "content-studio", advertiserOrganizationId: "org-advertiser", publisherOrganizationId: "org-content-studio", advertiserName: "Студия Контент", advertiser: true, publisher: false, initials: "СК" },
+  { id: "vector", advertiserOrganizationId: "org-vector", publisherOrganizationId: "org-publisher", publisherName: "Агентство «Вектор»", advertiser: false, publisher: true, initials: "В" }
 ];
 
 // A sent request enables contact; pressing contact creates one shared conversation.
@@ -17,7 +17,9 @@ function chatEscape(value) {
 }
 
 function chatPartyLabel(party, workspace) {
-  return workspace === "publisher" ? (party.publisherName || party.advertiserName) : (party.advertiserName || party.publisherName);
+  const organizationId = workspace === "publisher" ? party.advertiserOrganizationId : party.publisherOrganizationId;
+  const organization = typeof organizations === "undefined" ? null : organizations.find((item) => item.id === organizationId);
+  return organization?.name || (workspace === "publisher" ? (party.publisherName || party.advertiserName) : (party.advertiserName || party.publisherName));
 }
 
 function chatPartyForChannel(channelId) {
@@ -101,8 +103,13 @@ function renderChatConversation(workspace, partyId) {
     </form>`;
 }
 
+function chatBelongsToCurrentOrganization(party, workspace) {
+  const organizationId = workspace === "advertiser" ? party.advertiserOrganizationId : party.publisherOrganizationId;
+  return party[workspace] && organizationId === organizationView[workspace];
+}
+
 function renderChatsWorkspace(workspace) {
-  const available = chatParties.filter((party) => party[workspace] && createdChatParties.has(party.id));
+  const available = chatParties.filter((party) => chatBelongsToCurrentOrganization(party, workspace) && createdChatParties.has(party.id));
   const state = chatViewState[workspace];
   if (!available.some((party) => party.id === state.partyId)) state.partyId = available[0]?.id || null;
   screen.innerHTML = `<div class="chat-page"><div class="page-header"><h1>Чаты</h1><p>Общая переписка и все совместные размещения с каждым контрагентом.</p></div>
@@ -161,7 +168,7 @@ function chatNavigateToOrigin(workspace, topic) {
 
 function openChatInSection(workspace, partyId, referenceId = null) {
   const eligible = chatPartyTopics(partyId);
-  if (!eligible.length || !chatParties.some((party) => party.id === partyId && party[workspace])) return;
+  if (!eligible.length || !chatParties.some((party) => party.id === partyId && chatBelongsToCurrentOrganization(party, workspace))) return;
   if (referenceId && !eligible.some((topic) => topic.id === referenceId)) return;
   if (!createdChatParties.has(partyId)) {
     createdChatParties.add(partyId);

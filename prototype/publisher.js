@@ -4,7 +4,7 @@ const publisherSections = [
   { key: "calendar", title: "Календарь" },
   { key: "chats", title: "Чаты" },
   { key: "channels", title: "Управление каналами" },
-  { key: "publisher-profile", title: "Профиль" },
+  { key: "publisher-profile", title: "Профиль и организации" },
   { key: "publisher-billing", title: "Платежи и документы" },
   { key: "publisher-help", title: "Помощь" }
 ];
@@ -660,6 +660,11 @@ function renderPublisherScreen(key) {
 
   if (section.key === "calendar") {
     renderPublisherCalendar();
+    return;
+  }
+
+  if (section.key === "publisher-profile") {
+    renderOrganizations("publisher");
     return;
   }
 

@@ -4,11 +4,11 @@ Prototype version: `0.1.0`
 
 ## Current area
 
-Advertiser campaigns and their placements.
+Organizations, user access and organization-to-organization communication.
 
 ## Current task
 
-One conversation per counterparty, created only by the first **Связаться** click after a request has been sent. Entry from a placement attaches its link to the composer. All messages share the same history; the chat lists all joint placements and their known details.
+**Профиль и организации** now shows organizations, users, per-user general permissions, individual campaign grants, chat-history access and multiple legal entities. These are session-only UX records; authentication and authorization enforcement remain out of scope.
 
 ## Last accepted state
 
@@ -21,6 +21,10 @@ One conversation per counterparty, created only by the first **Связатьс�
 - GitHub Pages publishes `prototype/` at `https://fvstanislav.github.io/PleiadaWireframe/`.
 
 ## Read for current work
+
+- `rules/organizations.md`
+- `prototype/organizations.js`
+- `prototype/organizations.css`
 
 - `rules/chats.md`
 - `rules/publisher.md`

@@ -535,6 +535,8 @@ function render(name) {
     screen.innerHTML = '<div class="page-header"><h1>Статистика</h1></div>';
   } else if (name === "campaigns") {
     renderCampaigns();
+  } else if (name === "profile") {
+    renderOrganizations("advertiser");
   } else if (name === "chats") {
     renderChatsWorkspace("advertiser");
   } else if (name === "campaign-create-step1") {
