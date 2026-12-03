@@ -15,6 +15,18 @@
 - `BR-ORG-008` — New campaign drafts use the currently selected legal entity. In-session draft fields survive header switching. The wizard remains a fixed UX simulation and does not create persistent campaigns.
 - `BR-ORG-009` — Legal entities have their own fixture balances, contracts, operations and documents. The billing page displays only the selected entity's records. Adding a legal entity starts an empty fixture with zero balance, not another account.
 
+## Funding, reporting and refunds
+
+- `BR-ORG-015` — Legal entities are registered under the counterparty account together with their contract. Reporting and crediting of funds are attributed to that legal entity/contract within the account.
+- `BR-ORG-016` — A refund can return funds only to the same legal entity and the same bank account from which the funds were received. Another entity or a freely entered destination account cannot replace the original funding source.
+- `BR-ORG-017` — Funding records must retain the originating legal entity, bank account and contract; refunds must remain linked to the source funding records. Allocation among multiple deposits, partial refunds and available refundable amounts are not yet specified.
+
+## Agency clients
+
+- `BR-ORG-018` — The platform supports an agency workflow: the agency brings and maintains end advertisers within its own counterparty account. An end advertiser does not require an independent platform account merely to be represented by the agency.
+- `BR-ORG-019` — The agency's own contracting legal entities and its end-advertiser/client records are separate lists. Adding an end advertiser does not add an agency-owned legal entity or create a funding balance for the client.
+- `BR-ORG-020` — An agency campaign identifies its end advertiser separately from the legal entity/contract used for the agency's financial relationship with Pleiada. Required client-card fields and external client access are not specified by this decision.
+
 ## Contacts for communication
 
 - `BR-ORG-010` — Each account starts with a general contact covering the organization. Additional named contacts can represent legal entities, groups of publisher channels and teams of employees.

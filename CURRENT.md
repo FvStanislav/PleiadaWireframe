@@ -12,6 +12,8 @@ The head counterparty account has employee logins and legal entities as parallel
 
 ## Last accepted state
 
+- Funding/refund and agency-client rules are recorded in `rules/organizations.md`. Refunds to the original legal entity/bank account and end-advertiser cards under the agency account are not yet represented in UI; existing legal balances/documents remain fixtures.
+
 - Creation step 1 keeps name, content format, placement formats, budget and dates; additional options remain elsewhere.
 - Step 2 preserves target filters and adds **Платформы** and **Стоимость размещения**.
 - Step 3 uses **В корзину / В корзине**, supports basket removal and updates selected cost and remaining budget.
