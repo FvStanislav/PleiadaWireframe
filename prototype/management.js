@@ -35,8 +35,7 @@ function renderManagementPlacement(placement) {
       </div>
       <div class="management-placement-actions">
         ${moderationPassed ? `<span class="moderation-ok" tabindex="0" data-tooltip="Креатив промодерирован" aria-label="Креатив промодерирован">✓</span>` : ""}
-        <button class="secondary-button contact-action" type="button" data-channel-id="${placement.channelId}">Связаться</button>
-        <button class="secondary-button placement-chat-action" type="button" data-placement-id="${placement.id}">Чат</button>
+        <button class="secondary-button placement-chat-action" type="button" data-placement-id="${placement.id}" ${placement.status ? "" : "disabled"}>Связаться</button>
         <button class="secondary-button creative-open" type="button" data-placement-id="${placement.id}">Креатив</button>
         <button class="danger-button cancel-action" type="button" data-cancel-target="${placement.name}">Отменить</button>
       </div>
@@ -146,15 +145,6 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
   document.querySelectorAll("[data-close-cancel]").forEach((element) => {
     element.addEventListener("click", closeCancelModal);
   });
-
-  document.querySelectorAll(".contact-action").forEach((button) => {
-    button.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      openMiniChatForChannel(button.dataset.channelId);
-    });
-  });
-
 
   setActiveNav("campaigns");
 }

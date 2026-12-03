@@ -365,7 +365,7 @@ function renderPublisherRequestDetail(requestId, panel = "") {
         <h2>Действия</h2>
         <button class="primary-button" type="button" data-detail-action="accept">Принять</button>
         <button class="secondary-button" type="button" data-detail-action="reply">Ответить</button>
-        <button class="secondary-button" type="button" data-detail-action="chat">Чат по размещению</button>
+        <button class="secondary-button" type="button" data-detail-action="chat">Связаться</button>
         <button class="secondary-button" type="button" data-detail-action="schedule">Запланировать</button>
         <button class="secondary-button" type="button" data-detail-action="calendar">Сверить с календарем</button>
         <button class="secondary-button" type="button" data-detail-action="decline">Отказаться</button>

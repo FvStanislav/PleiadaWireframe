@@ -3,12 +3,14 @@
 ## Counterparty conversations
 
 - `BR-CHT-001` — Both advertiser and publisher workspaces have a **Чаты** section.
-- `BR-CHT-002` — Conversations are grouped by counterparty organization, independently of the number of channels, campaigns and placements managed by that organization.
-- `BR-CHT-003` — Each counterparty has an **Общий чат** for messages not tied to a specific placement.
-- `BR-CHT-004` — The counterparty section expands to show a list of placement-specific discussions. The organization is the primary grouping; placements are subordinate discussion contexts.
-- `BR-CHT-005` — A placement mini-chat and that placement's entry in the main **Чаты** section open the same discussion, not separate copies.
-- `BR-CHT-006` — A **Связаться** action for the channel in a placement row opens the organization's general chat; a placement-level **Чат** action opens the placement discussion.
-- `BR-CHT-007` — On the publisher side, **Связаться** on a placement request and **Чат по размещению** in the request detail open the same placement-linked discussion.
-- `BR-CHT-008` — In this prototype, messages are stored only in browser-session memory and shared by the two workspaces while switching without reload. The counterpart organizations, participants and messages are mock fixtures; real messaging, permissions and persistence are not implemented.
+- `BR-CHT-002` — There is one shared conversation per counterparty organization across all joint campaigns, channels and placements. Placements do not have separate conversations.
+- `BR-CHT-003` — Sending a client request enables both sides to contact each other. It does not create a chat.
+- `BR-CHT-004` — The chat is created when either side presses **Связаться** for the first time. No message is sent automatically. Until that click, the chat does not exist and is absent from both chat lists.
+- `BR-CHT-005` — Opening **Чаты** lists existing conversations only. An empty state is shown when none exist; reading the list creates nothing.
+- `BR-CHT-006` — Contact from a placement opens the counterparty's common conversation with a clickable placement reference in the message composer. The reference can be removed or sent with or without message text. After sending it remains attached to that message in the common history.
+- `BR-CHT-007` — Publisher request **Связаться** and advertiser placement **Связаться** follow the same rule and reuse the existing counterparty conversation.
+- `BR-CHT-008` — In this prototype, creation, messages and per-workspace drafts live only in browser-session memory. Both workspaces share one conversation history; drafts are separate. No real messaging, permissions or persistence are implemented.
+- `BR-CHT-009` — The chat includes a list of all joint sent-request/placement records, with campaign/source, status, amount, available date and links. Any record can be attached to a message.
+- `BR-CHT-010` — Draft placements with no sent request cannot initiate contact. The current mock represents sent advertiser requests by placements with lifecycle statuses; incoming publisher request fixtures have already been sent. This fixture convention does not define a production status transition.
 
-Structured price/date negotiations and contracts are not defined by these chat UI rules.
+The advertiser and publisher fixture records are independent sample data, not mirrored real transactions. A link opens the workspace's native detail screen where present, or a read-only context card for an opposite-workspace sample. Structured price/date negotiations and contracts remain undefined by these UI rules.

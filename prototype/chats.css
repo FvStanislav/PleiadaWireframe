@@ -139,3 +139,18 @@
   .chat-counterparty-column { max-height: 280px; }
   .chat-conversation-panel { min-height: 440px; }
 }
+
+.chat-party-button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 16px; border: 0; border-bottom: 1px solid #edf0f3; background: #fff; cursor: pointer; }
+.chat-party-button.selected { background: #eef1f7; }
+.chat-compose-body { flex: 1; min-width: 0; }
+.chat-compose-body textarea { box-sizing: border-box; width: 100%; }
+.chat-compose-reference { display: flex; align-items: center; gap: 8px; padding: 8px; margin-bottom: 8px; border-radius: 8px; background: #eef1f7; }
+.chat-compose-reference > button:last-child { padding: 0 6px; border: 0; cursor: pointer; }
+.chat-reference { border: 0; background: transparent; padding: 0; color: #355a98; font: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.chat-shared-placements { padding: 14px 22px; border-bottom: 1px solid #edf0f3; max-height: 220px; overflow: auto; font-size: 13px; }
+.chat-shared-placements summary { cursor: pointer; font-weight: 600; }
+.chat-shared-placement { display: grid; gap: 7px; padding: 12px 0; border-bottom: 1px solid #edf0f3; }
+.chat-shared-placement small { color: #838c9c; }
+.chat-shared-placement .secondary-button { justify-self: start; font-size: 11px; }
+.chat-message .chat-reference { display: block; margin-bottom: 8px; }
+.chat-empty-state p { color: #687083; }

@@ -8,7 +8,7 @@ Advertiser campaigns and their placements.
 
 ## Current task
 
-Creative upload step is optional, with separate blocks for selected placement formats. Continue and skip both open the campaign creative library. Selected file metadata stays in session and is visible in the same format blocks there; no upload service is implemented.
+One conversation per counterparty, created only by the first **Связаться** click after a request has been sent. Entry from a placement attaches its link to the composer. All messages share the same history; the chat lists all joint placements and their known details.
 
 ## Last accepted state
 
@@ -21,6 +21,13 @@ Creative upload step is optional, with separate blocks for selected placement fo
 - GitHub Pages publishes `prototype/` at `https://fvstanislav.github.io/PleiadaWireframe/`.
 
 ## Read for current work
+
+- `rules/chats.md`
+- `rules/publisher.md`
+- `prototype/chats.js`
+- `prototype/chats.css`
+- `prototype/management.js`
+- `prototype/publisher.js`
 
 - `rules/creatives.md`
 - `rules/campaigns.md`
