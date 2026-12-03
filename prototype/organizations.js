@@ -27,10 +27,12 @@ function renderOrganizations(workspace = "advertiser") {
     <section class="panel organization-panel"><div class="organization-heading"><div><h2>Сотрудники</h2><p>Личные аккаунты сотрудников получают доступ к этому кабинету с заданными правами.</p></div><button class="primary-button" id="add-organization-member">Добавить сотрудника</button></div>
       <h3>Пользователи и доступы</h3><div class="organization-members">${organization.members.length ? organization.members.map((member) => `<article class="organization-member"><div><strong>${organizationEscape(member.name)}</strong><small>${organizationEscape(member.email)}${member.id === organization.ownerId ? " · Владелец" : " · Личный вход сотрудника"}</small><p>${Object.entries(organizationPermissionLabels).filter(([key]) => member.permissions[key]).map(([,label]) => label).join(" · ") || "Права не выданы"}</p><small>Доступно РК: ${member.campaignIds.length}</small></div><button class="secondary-button" data-edit-member="${member.id}">Настроить доступ</button></article>`).join("") : '<p>Пользователей пока нет.</p>'}</div>
     </section>
-    <section class="panel organization-panel"><div class="organization-heading"><h2>Юридические лица</h2><button class="secondary-button" id="add-legal-entity">Добавить юрлицо</button></div><p>Юрлица используются внутри этого аккаунта для оформления работы. Добавление юрлица не создаёт новый кабинет. Общение можно объединить или разделить через контакты для связи.</p><div>${organization.legalEntities.map((entity) => `<div class="organization-legal-entity"><strong>${organizationEscape(entity.name)}</strong><small>${organizationEscape(entity.contract)} · Баланс: ${formatNumber(entity.balance)} ₽</small></div>`).join("") || '<p>Юрлица пока не добавлены.</p>'}</div></section>
+    <section class="panel organization-panel"><div class="organization-heading"><h2>Юридические лица</h2><button class="secondary-button" id="add-legal-entity">Добавить юрлицо</button></div><p>Юрлица используются внутри этого аккаунта для оформления работы. Добавление юрлица не создаёт новый кабинет. Общение можно объединить или разделить через контакты для связи.</p><div>${organization.legalEntities.map((entity) => `<div class="organization-legal-entity"><strong>${organizationEscape(entity.name)}</strong><small>${organizationEscape(entity.contract)}${entity.contractDate ? ` от ${organizationEscape(entity.contractDate)}` : ""} · ИНН: ${organizationEscape(entity.inn || "Не указан")} · Баланс: ${formatNumber(entity.balance)} ₽</small></div>`).join("") || '<p>Юрлица пока не добавлены.</p>'}</div></section>
+    ${renderAgencyClientsSummary(organization)}
     ${renderAccountContacts(organization)}
   </div>`;
   bindAccountContacts(organization, workspace);
+  screen.querySelector("#open-agency-clients")?.addEventListener("click", renderAgencyClients);
   accountPage = () => renderOrganizations(workspace);
   renderCounterpartyIdentity(workspace);
   screen.querySelectorAll("[data-account-section]").forEach((button) => {
@@ -40,7 +42,7 @@ function renderOrganizations(workspace = "advertiser") {
       else render(section);
     };
   });
-  screen.querySelector("#add-legal-entity").onclick = () => organizationNameDialog("Добавить юридическое лицо", (name) => { organization.legalEntities.push({ id: `legal-${Date.now()}`, name, balance: 0, contract: "Не указан", transactions: [], documents: [] }); renderOrganizations(workspace); });
+  screen.querySelector("#add-legal-entity").onclick = () => legalEntityForm(organization,workspace);
   screen.querySelector("#add-organization-member").onclick = () => organizationMemberDialog(organization, null, workspace);
   screen.querySelectorAll("[data-edit-member]").forEach((button) => { button.onclick = () => organizationMemberDialog(organization, organization.members.find((member) => member.id === button.dataset.editMember), workspace); });
   if (workspace === "advertiser") setActiveNav("profile");

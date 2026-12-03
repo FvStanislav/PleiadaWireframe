@@ -8,11 +8,12 @@ Organizations, user access and organization-to-organization communication.
 
 ## Current task
 
-The head counterparty account has employee logins and legal entities as parallel branches. Header legal selection changes fixture balance, contract, transactions and documents. Existing campaigns/requests retain their bound legal entity and show context/mismatch. Contacts can cover all work or be scoped to legal entities/channels/teams; contact names and selection are private to each side. The chat list groups by counterpart organization; a private own-contact selector combines routes across hidden remote groups.
+Funding invoices, source-bound refund requests and agency-owned end advertisers are now represented in UI. Billing keeps the payment legal entity/contract separate from campaign end advertisers. Client cards can be created from the account or inline in campaign step 1.
 
 ## Last accepted state
 
-- Funding/refund and agency-client rules are recorded in `rules/organizations.md`. Refunds to the original legal entity/bank account and end-advertiser cards under the agency account are not yet represented in UI; existing legal balances/documents remain fixtures.
+- Funding invoices appear as awaiting payment without crediting the balance. Confirmed receipt fixtures store the original payer/bank account; refund requests have fixed destinations and source-specific demo caps. No real payment/refund processing occurs.
+- End advertisers are agency-account client cards, separate from own legal entities. Campaigns select self/client and show end advertiser separately from the payment entity.
 
 - Creation step 1 keeps name, content format, placement formats, budget and dates; additional options remain elsewhere.
 - Step 2 preserves target filters and adds **Платформы** and **Стоимость размещения**.
@@ -27,6 +28,8 @@ The head counterparty account has employee logins and legal entities as parallel
 - `rules/organizations.md`
 - `rules/chats.md`
 - `rules/common.md`
+- `prototype/funding-clients.js`
+- `prototype/app.js`
 - `prototype/organizations.js`
 - `prototype/account-context.js`
 - `prototype/organizations.css`

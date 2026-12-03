@@ -188,6 +188,7 @@ function renderCampaignCreateStep1() {
         <input id="campaign-name" type="text" value="${campaignDraft.name}" placeholder="Например, Осенняя кампания">
       </div>
 
+      ${renderEndAdvertiserField()}
       <div class="field">
         <label for="campaign-content-type">Формат контента</label>
         <select id="campaign-content-type">
@@ -239,6 +240,7 @@ function renderCampaignCreateStep1() {
   document.querySelector("#exit-campaign-create").addEventListener("click", () => render("campaigns"));
   document.querySelector("#campaign-back").addEventListener("click", () => render("campaigns"));
 
+  bindEndAdvertiserField();
   document.querySelector("#campaign-content-type").addEventListener("change", (event) => {
     saveStep1Fields();
     campaignDraft.contentType = event.target.value;

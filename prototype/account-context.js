@@ -43,20 +43,14 @@ function updateLegalHeader(workspace) {
     accountPage();
   };
 }
-function renderAccountBilling(workspace) {
-  const entity = currentLegalEntity(workspace);
-  accountPage = () => renderAccountBilling(workspace);
-  screen.innerHTML = `<div class="organization-page"><div class="page-header"><h1>Платежи и документы</h1><p>${organizationEscape(entity.name)} · ${organizationEscape(entity.contract)}</p></div>
-    <section class="panel organization-panel"><h2>Баланс: ${formatNumber(entity.balance)} ₽</h2><p>Операции и документы выбранного юридического лица.</p></section>
-    <section class="panel organization-panel"><h2>Транзакции</h2>${entity.transactions.length ? `<table class="account-table"><thead><tr><th>Дата</th><th>Операция</th><th>Сумма</th></tr></thead><tbody>${entity.transactions.map((item) => `<tr><td>${item.date}</td><td>${item.description}</td><td>${formatNumber(item.amount)} ₽</td></tr>`).join("")}</tbody></table>` : '<p>Операций пока нет.</p>'}</section>
-    <section class="panel organization-panel"><h2>Документы</h2>${entity.documents.map((item) => `<div class="organization-legal-entity">${organizationEscape(item.name)} · ${item.date}</div>`).join("") || '<p>Документов пока нет.</p>'}</section></div>`;
-}
+function renderAccountBilling(workspace) { renderFundingBilling(workspace); }
 function renderCampaignLegalContext(campaignId) {
   const account = currentAccount("advertiser");
   const entity = account.legalEntities.find((entity) => entity.id === campaignLegalEntities[campaignId]);
   if (!entity) return "";
   const different = legalContext.advertiser !== entity.id;
-  return `<div class="campaign-legal-context"><strong>Юрлицо РК: ${organizationEscape(entity.name)}</strong><span>${organizationEscape(entity.contract)} · Баланс: ${formatNumber(entity.balance)} ₽</span>${different ? `<p>В шапке выбрано другое юрлицо. Сторона расчётов этой РК остаётся прежней.</p><button class="secondary-button" id="use-campaign-legal">Переключиться на юрлицо РК</button>` : ""}</div>`;
+  const client = account.endAdvertisers.find((client) => client.id === campaignEndAdvertisers[campaignId]);
+  return `<div class="campaign-legal-context"><strong>Юрлицо РК: ${organizationEscape(entity.name)}</strong><span>${organizationEscape(entity.contract)} · Баланс: ${formatNumber(entity.balance)} ₽</span><span>Конечный рекламодатель: ${organizationEscape(client?.name || account.name)}${client ? " · Клиент агентства" : " · Для себя"}</span>${different ? `<p>В шапке выбрано другое юрлицо. Сторона расчётов этой РК остаётся прежней.</p><button class="secondary-button" id="use-campaign-legal">Переключиться на юрлицо РК</button>` : ""}</div>`;
 }
 
 function renderAccountContacts(account) {
