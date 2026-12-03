@@ -79,6 +79,9 @@ function renderCampaignCreatives() {
         <p>${management.subtitle}</p>
       </div>
 
+      <p class="creative-upload-note">Креативы можно добавить сейчас или позже — отдельно для каждого формата размещения.</p>
+      ${renderCreativeUploadBlocks(activeCampaignId)}
+
       <div class="creative-file-list">
         ${campaignCreativeFiles.map(renderCreativeFileCard).join("")}
       </div>
@@ -86,5 +89,63 @@ function renderCampaignCreatives() {
   `;
 
   document.querySelector("#creative-library-back").addEventListener("click", () => renderCampaignManagement(activeCampaignId));
+  bindCreativeUploadBlocks(activeCampaignId);
   setActiveNav("campaigns");
+}
+
+const creativeUploadSelections = {};
+const creativeUploadFormatSelections = {};
+
+function creativeUploadEscape(value) {
+  return String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+function creativeUploadFormats(campaignId) {
+  if (campaignId) return creativeUploadFormatSelections[campaignId] || mockData.campaignCreation.contentTypes[getCampaignManagement(campaignId).contentType]?.placements || [];
+  if (campaignDraft.placements.length) return campaignDraft.placements;
+  const contentType = campaignDraft.contentType || getCampaignManagement().contentType;
+  return mockData.campaignCreation.contentTypes[contentType]?.placements || [];
+}
+
+function renderCreativeUploadBlocks(campaignId) {
+  const formats = creativeUploadFormats(campaignId);
+  return `<div class="creative-format-uploads">${formats.map((format, index) => `
+    <section class="creative-format-upload">
+      <h3>${creativeUploadEscape(format)}</h3>
+      <div class="creative-drop-zone" data-creative-drop="${index}">
+        <strong>Перетащите файлы сюда</strong><span>или</span>
+        <button type="button" class="secondary-button" data-choose-creative="${index}">Выбрать файлы</button>
+        <input type="file" multiple hidden data-creative-input="${index}" aria-label="Файлы для ${creativeUploadEscape(format)}">
+      </div>
+      <div class="creative-selected-files" data-creative-files="${index}"></div>
+    </section>`).join("")}</div>`;
+}
+
+function bindCreativeUploadBlocks(campaignId) {
+  const formats = creativeUploadFormats(campaignId);
+  if (!creativeUploadSelections[campaignId]) creativeUploadSelections[campaignId] = {};
+  const selections = creativeUploadSelections[campaignId];
+  const renderFiles = (index) => {
+    const root = screen.querySelector(`[data-creative-files="${index}"]`);
+    root.innerHTML = (selections[formats[index]] || []).map((file, fileIndex) => `
+      <div class="creative-selected-file"><span>${creativeUploadEscape(file.name)}</span>
+        <button type="button" data-remove-creative="${fileIndex}" aria-label="Убрать ${creativeUploadEscape(file.name)}">×</button></div>`).join("");
+    root.querySelectorAll("[data-remove-creative]").forEach((button) => button.addEventListener("click", () => {
+      selections[formats[index]].splice(Number(button.dataset.removeCreative), 1);
+      renderFiles(index);
+    }));
+  };
+  formats.forEach((format, index) => {
+    const input = screen.querySelector(`[data-creative-input="${index}"]`);
+    const drop = screen.querySelector(`[data-creative-drop="${index}"]`);
+    const addFiles = (files) => {
+      selections[format] = [...(selections[format] || []), ...Array.from(files).map((file) => ({ name: file.name, size: file.size }))];
+      renderFiles(index);
+    };
+    screen.querySelector(`[data-choose-creative="${index}"]`).addEventListener("click", () => input.click());
+    input.addEventListener("change", () => { addFiles(input.files); input.value = ""; });
+    drop.addEventListener("dragover", (event) => event.preventDefault());
+    drop.addEventListener("drop", (event) => { event.preventDefault(); addFiles(event.dataTransfer.files); });
+    renderFiles(index);
+  });
 }

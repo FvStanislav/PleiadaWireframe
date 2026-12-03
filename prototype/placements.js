@@ -331,6 +331,8 @@ renderCampaignCreateStep3 = function () {
 };
 
 function renderCampaignCreateStep4() {
+  const uploadCampaignId = addingPlacements ? activeCampaignId : "campaign-1";
+  creativeUploadFormatSelections[uploadCampaignId] = [...creativeUploadFormats()];
   screen.innerHTML = `
     <div class="wizard-header">
       <div>
@@ -352,28 +354,29 @@ function renderCampaignCreateStep4() {
 
     <section class="panel creative-upload-panel">
       <div class="creative-upload-header">
-        <h2>Загрузка креатива</h2>
-        <p>Добавьте файл креатива для рекламной кампании.</p>
+        <h2>Креативы по форматам размещения</h2>
+        <p>Необязательный шаг. Добавьте материалы сейчас или загрузите их позже в разделе «Креативы».</p>
       </div>
-
-      <div class="creative-drop-zone">
-        <div class="creative-upload-icon">↑</div>
-        <strong>Перетащите файл сюда</strong>
-        <span>или</span>
-        <button type="button" class="secondary-button">Выбрать файл</button>
-      </div>
+      ${renderCreativeUploadBlocks(uploadCampaignId)}
     </section>
 
     <div class="wizard-actions">
       <button class="secondary-button" id="campaign-back-step3">Назад</button>
-      <button class="primary-button" id="campaign-next-step5">Далее</button>
+      <div class="creative-step-actions">
+        <button class="secondary-button" id="skip-creative-upload">Пропустить → Креативы</button>
+        <button class="primary-button" id="campaign-next-step5">Перейти к креативам</button>
+      </div>
     </div>
   `;
 
   document.querySelector("#exit-campaign-create").addEventListener("click", () => render("campaigns"));
   document.querySelector("#campaign-back-step3").addEventListener("click", () => render("campaign-create-step3"));
   adaptPlacementAddition();
-  document.querySelector("#campaign-next-step5").addEventListener("click", () => renderCampaignManagement(addingPlacements ? activeCampaignId : "campaign-1"));
+  const campaignId = addingPlacements ? activeCampaignId : "campaign-1";
+  bindCreativeUploadBlocks(campaignId);
+  const openCreatives = () => { activeCampaignId = campaignId; renderCampaignCreatives(); };
+  document.querySelector("#campaign-next-step5").addEventListener("click", openCreatives);
+  document.querySelector("#skip-creative-upload").addEventListener("click", openCreatives);
 }
 
 function renderCampaignCreateStep5() {

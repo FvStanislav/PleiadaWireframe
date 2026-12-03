@@ -20,7 +20,7 @@
 - `BR-CAM-016` — **Назад** from step 3 returns to step 2 while preserving the current in-session prototype state.
 - `BR-CAM-017` — Step 4 is **Загрузка креатива**. Its upload interface is defined in `rules/creatives.md`.
 - `BR-CAM-018` — **Назад** from step 4 returns to step 3.
-- `BR-CAM-019` — After step 4 the creation wizard ends and opens a separate **Управление рекламной кампанией** page; this page is not another wizard step.
+- `BR-CAM-019` — Step 4 is optional. Continuing or skipping ends the wizard and opens the campaign’s **Креативы** section; see `rules/creatives.md`.
 - `BR-CAM-024` — The campaign list displays cards showing campaign name, date range, budget, campaign status, placement count and a breakdown of placement statuses.
 - `BR-CAM-025` — Clicking a campaign card or its **Перейти** action opens that campaign's **Управление рекламной кампанией** page.
 - `BR-CAM-027` — A campaign card has a trash/delete icon that moves the campaign into the campaign trash in the current prototype session.

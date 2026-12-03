@@ -8,7 +8,7 @@ Advertiser campaigns and their placements.
 
 ## Current task
 
-Step 2 adds placement-price range and multiple platforms appropriate to the content format; outdoor has no platform field. Step 3 has a left planning basket, editable assigned budget, totals and automatic selection beside the matching catalog.
+Creative upload step is optional, with separate blocks for selected placement formats. Continue and skip both open the campaign creative library. Selected file metadata stays in session and is visible in the same format blocks there; no upload service is implemented.
 
 ## Last accepted state
 
@@ -22,10 +22,12 @@ Step 2 adds placement-price range and multiple platforms appropriate to the cont
 
 ## Read for current work
 
+- `rules/creatives.md`
 - `rules/campaigns.md`
 - `rules/media.md`
 - `rules/placements.md`
 - `rules/formats.md`
+- `prototype/creative-library.js`
 - `prototype/app.js`
 - `prototype/mock-data.js`
 - `prototype/placements.js`

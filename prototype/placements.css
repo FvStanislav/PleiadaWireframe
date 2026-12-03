@@ -394,3 +394,13 @@
   .placement-planner { grid-template-columns: 1fr; }
   .selection-cart { position: static; }
 }
+
+.creative-format-uploads { display: grid; gap: 20px; margin-bottom: 24px; }
+.creative-format-upload { padding: 20px; border: 1px solid #dfe3ea; border-radius: 12px; background: #fff; }
+.creative-format-upload h3 { margin: 0 0 14px; font-size: 16px; }
+.creative-format-upload .creative-drop-zone { min-height: 150px; padding: 20px; }
+.creative-step-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.creative-selected-file { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eceef2; font-size: 13px; }
+.creative-selected-file span { overflow-wrap: anywhere; }
+.creative-selected-file button { border: 0; background: #f1f3f6; border-radius: 6px; cursor: pointer; font-size: 20px; }
+.creative-upload-note { color: #687083; line-height: 1.5; margin-bottom: 20px; }
