@@ -354,7 +354,7 @@ function renderCampaignCreateStep4() {
 
     <section class="panel creative-upload-panel">
       <div class="creative-upload-header">
-        <h2>Креативы по форматам размещения</h2>
+        <h2>Креативы по форматам размещения · необязательно</h2>
         <p>Необязательный шаг. Добавьте материалы сейчас или загрузите их позже в разделе «Креативы».</p>
       </div>
       ${renderCreativeUploadBlocks(uploadCampaignId)}
@@ -412,3 +412,4 @@ function renderCampaignCreateStep5() {
   document.querySelector("#exit-campaign-create").addEventListener("click", () => render("campaigns"));
   document.querySelector("#campaign-back-step4").addEventListener("click", renderCampaignCreateStep4);
 }
+
