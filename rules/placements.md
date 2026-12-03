@@ -32,8 +32,8 @@
 - `BR-PLC-018` — Each placement has a **Креатив** action. In the current wireframe it opens an empty modal that can be closed; creative content inside this modal is not yet defined.
 - `BR-PLC-019` — Next to **Креатив**, a placement can show a positive moderation indicator; hovering or focusing it displays **Креатив промодерирован**.
 - `BR-PLC-020` — Each placement has a pink-red **Отменить** action. In the current wireframe it opens a closable modal and does not execute cancellation.
-- `BR-PLC-021` — A sent placement request enables **Связаться**, opening or creating the common counterparty chat with the placement reference in the composer. Draft placements cannot contact a counterparty.
-- `BR-PLC-028` — The placement has a single **Связаться** action; there is no separate placement chat. All messages appear in the common counterparty conversation.
+- `BR-PLC-021` — A sent placement request enables **Связаться**, opening or creating the selected contact-pair chat with the placement reference in the composer. Applicable sending/receiving contacts can be chosen before entry. Draft placements cannot contact a counterparty.
+- `BR-PLC-028` — The placement has a single **Связаться** action; there is no separate placement chat. Messages appear in the common conversation of the selected contacts.
 
 ## Placement lifecycle
 

@@ -19,7 +19,9 @@ function chatEscape(value) {
 function chatPartyLabel(party, workspace) {
   const organizationId = workspace === "publisher" ? party.advertiserOrganizationId : party.publisherOrganizationId;
   const organization = typeof organizations === "undefined" ? null : organizations.find((item) => item.id === organizationId);
-  return organization?.name || (workspace === "publisher" ? (party.publisherName || party.advertiserName) : (party.advertiserName || party.publisherName));
+  const name = organization?.name || (workspace === "publisher" ? (party.publisherName || party.advertiserName) : (party.advertiserName || party.publisherName));
+  const contact = party.isConversation ? conversationContact(party, workspace === "publisher" ? "advertiser" : "publisher") : null;
+  return contact && !contact.general ? `${name} · ${contact.name}` : name;
 }
 
 function chatPartyForChannel(channelId) {
@@ -40,6 +42,8 @@ function chatAllTopics() {
       status: placement.status || "Без статуса",
       requestSent: Boolean(placement.status),
       amount: `${formatNumber(placement.price)} ₽`,
+      advertiserLegalEntityId: campaignLegalEntities[campaign.id],
+      publisherLegalEntityId: placement.channelName === "Канал 2" ? "legal-pub-2" : "legal-pub-1",
       campaignId: campaign.id,
       placementId: placement.id
     }));
@@ -55,6 +59,8 @@ function chatAllTopics() {
       requestSent: true,
       amount: `${formatNumber(request.amount)} ₽`,
       date: `${request.publicationDate} · ${request.publicationTime}`,
+      advertiserLegalEntityId: "legal-ad-1",
+      publisherLegalEntityId: request.id === "request-2" ? "legal-pub-2" : "legal-pub-1",
       requestId: request.id
     }));
   }
@@ -62,9 +68,10 @@ function chatAllTopics() {
 }
 
 function chatPartyTopics(partyId) {
-  return chatAllTopics().filter((topic) => topic.partyId === partyId && topic.requestSent);
+  const party = chatParties.find((party) => party.id === partyId);
+  if (!party) return [];
+  return chatAllTopics().filter((topic) => topic.requestSent && (party.isConversation ? conversationIdForTopic(topic) === partyId : topic.partyId === partyId));
 }
-
 
 function chatDraft(workspace, partyId) {
   const key = `${workspace}|${partyId}`;
@@ -80,9 +87,9 @@ function renderChatMessages(workspace, partyId) {
   const items = chatMessages[partyId] || [];
   if (!items.length) return '<div class="chat-empty-messages">Здесь пока нет сообщений. Начните общение с контрагентом.</div>';
   return items.map((item) => {
-    const topic = chatPartyTopics(partyId).find((topic) => topic.id === item.referenceId);
+    const topic = chatAllTopics().find((topic) => topic.id === item.referenceId);
     return `<div class="chat-message ${item.side === workspace ? "outgoing" : "incoming"}">
-      <div class="chat-message-meta"><strong>${chatEscape(item.author)}</strong><span>${chatEscape(item.time)}</span></div>
+      <div class="chat-message-meta"><strong>${chatEscape(item.author)}${item.organizationName ? ` · ${chatEscape(item.organizationName)}` : ""}</strong><span>${chatEscape(item.time)}</span></div>
       ${topic ? chatReference(topic) : ""}<div class="chat-message-text">${chatEscape(item.text)}</div></div>`;
   }).join("");
 }
@@ -91,7 +98,7 @@ function renderChatConversation(workspace, partyId) {
   const party = chatParties.find((party) => party.id === partyId);
   const draft = chatDraft(workspace, partyId);
   const reference = chatPartyTopics(partyId).find((topic) => topic.id === draft.referenceId);
-  return `<div class="chat-conversation-header"><div><span class="chat-eyebrow">Контрагент</span><h2>${chatEscape(chatPartyLabel(party, workspace))}</h2></div></div>
+  return `<div class="chat-conversation-header"><div><span class="chat-eyebrow">Контрагент</span><h2>${chatEscape(chatPartyLabel(party, workspace))}</h2><p class="chat-contact-caption">${chatEscape(conversationContactCaption(party))}</p></div></div>
     <details class="chat-shared-placements"><summary>Совместные размещения · ${chatPartyTopics(partyId).length}</summary>
       ${chatPartyTopics(partyId).map((topic) => `<div class="chat-shared-placement">${chatReference(topic)}<small>${chatEscape(topic.campaign)} · ${chatEscape(topic.status)} · ${chatEscape(topic.amount)}${topic.date ? ` · ${chatEscape(topic.date)}` : ""}</small><button type="button" class="secondary-button" data-attach-placement="${chatEscape(topic.id)}">В сообщение</button></div>`).join("")}</details>
     <div class="chat-message-list" aria-label="Переписка">${renderChatMessages(workspace, partyId)}</div>
@@ -105,11 +112,13 @@ function renderChatConversation(workspace, partyId) {
 
 function chatBelongsToCurrentOrganization(party, workspace) {
   const organizationId = workspace === "advertiser" ? party.advertiserOrganizationId : party.publisherOrganizationId;
-  return party[workspace] && organizationId === organizationView[workspace];
+  if (!party[workspace] || organizationId !== organizationView[workspace]) return false;
+  return !party.isConversation || canUseConversationContact(currentAccount(workspace), conversationContact(party, workspace));
 }
 
 function renderChatsWorkspace(workspace) {
-  const available = chatParties.filter((party) => chatBelongsToCurrentOrganization(party, workspace) && createdChatParties.has(party.id));
+  accountPage = () => renderChatsWorkspace(workspace);
+  const available = chatParties.filter((party) => party.isConversation && chatBelongsToCurrentOrganization(party, workspace) && createdChatParties.has(party.id));
   const state = chatViewState[workspace];
   if (!available.some((party) => party.id === state.partyId)) state.partyId = available[0]?.id || null;
   screen.innerHTML = `<div class="chat-page"><div class="page-header"><h1>Чаты</h1><p>Общая переписка и все совместные размещения с каждым контрагентом.</p></div>
@@ -128,7 +137,7 @@ function renderChatsWorkspace(workspace) {
       event.preventDefault();
       const message = textarea.value.trim();
       if (!message && !draft.referenceId) return;
-      chatMessages[state.partyId].push({ side: workspace, author: workspace === "publisher" ? "Мария" : "Алексей", time: new Date().toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"}), text: message, referenceId: draft.referenceId });
+      chatMessages[state.partyId].push({ side: workspace, author: currentAccount(workspace).members.find((member) => member.id === currentAccount(workspace).currentMemberId)?.name || "Сотрудник", organizationName: currentAccount(workspace).name, time: new Date().toLocaleTimeString("ru-RU", {hour:"2-digit", minute:"2-digit"}), text: message, referenceId: draft.referenceId });
       draft.text = "";
       draft.referenceId = null;
       renderChatsWorkspace(workspace);
@@ -141,7 +150,7 @@ function renderChatsWorkspace(workspace) {
       screen.querySelector("textarea").focus();
     }));
     screen.querySelectorAll("[data-chat-origin]").forEach((button) => button.addEventListener("click", () => {
-      chatNavigateToOrigin(workspace, chatPartyTopics(state.partyId).find((topic) => topic.id === button.dataset.chatOrigin));
+      chatNavigateToOrigin(workspace, chatAllTopics().find((topic) => topic.id === button.dataset.chatOrigin));
     }));
     const timeline = screen.querySelector(".chat-message-list");
     timeline.scrollTop = timeline.scrollHeight;
@@ -167,6 +176,11 @@ function chatNavigateToOrigin(workspace, topic) {
 }
 
 function openChatInSection(workspace, partyId, referenceId = null) {
+  if (!chatParties.find((party) => party.id === partyId)?.isConversation) {
+    const topic = referenceId ? chatAllTopics().find((item) => item.id === referenceId) : chatPartyTopics(partyId)[0];
+    if (topic) beginContactForTopic(workspace, topic);
+    return;
+  }
   const eligible = chatPartyTopics(partyId);
   if (!eligible.length || !chatParties.some((party) => party.id === partyId && chatBelongsToCurrentOrganization(party, workspace))) return;
   if (referenceId && !eligible.some((topic) => topic.id === referenceId)) return;

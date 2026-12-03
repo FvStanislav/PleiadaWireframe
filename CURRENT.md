@@ -8,7 +8,7 @@ Organizations, user access and organization-to-organization communication.
 
 ## Current task
 
-The root is a counterparty account. **Аккаунт организации** opens this account directly, with employees/access settings and legal entities as parallel branches. Campaigns, conversations, transactions and documents belong to the account. The personal-profile organization creation/switcher is removed. The sidebar distinguishes account name from the current employee.
+The head counterparty account has employee logins and legal entities as parallel branches. Header legal selection changes fixture balance, contract, transactions and documents. Existing campaigns/requests retain their bound legal entity and show context/mismatch. Contacts can cover all work or be scoped to legal entities/channels/teams; conversations are keyed by chosen contact pairs.
 
 ## Last accepted state
 
@@ -23,26 +23,14 @@ The root is a counterparty account. **Аккаунт организации** op
 ## Read for current work
 
 - `rules/organizations.md`
-- `prototype/organizations.js`
-- `prototype/organizations.css`
-
 - `rules/chats.md`
-- `rules/publisher.md`
+- `rules/common.md`
+- `prototype/organizations.js`
+- `prototype/account-context.js`
+- `prototype/organizations.css`
 - `prototype/chats.js`
-- `prototype/chats.css`
 - `prototype/management.js`
 - `prototype/publisher.js`
-
-- `rules/creatives.md`
-- `rules/campaigns.md`
-- `rules/media.md`
-- `rules/placements.md`
-- `rules/formats.md`
-- `prototype/creative-library.js`
-- `prototype/app.js`
-- `prototype/mock-data.js`
-- `prototype/placements.js`
-- `prototype/placements.css`
 
 ## Prototype entry
 

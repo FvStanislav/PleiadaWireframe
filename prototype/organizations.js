@@ -21,14 +21,17 @@ function renderOrganizations(workspace = "advertiser") {
   organizationView[workspace] = organization.id;
   screen.innerHTML = `<div class="organization-page">
     <div class="page-header"><h1>Аккаунт организации</h1><p>${organizationEscape(organization.name)} · ID ${organization.id}</p></div>
-    <section class="panel organization-panel"><h2>Головной аккаунт контрагента</h2><p>Здесь собраны сотрудники, юридические лица и вся работа организации.</p>
+    <section class="panel organization-panel"><h2>Головной аккаунт контрагента</h2><p>Головной вход: ${organizationEscape(organization.members.find((member) => member.id === organization.ownerId)?.email || "")} · Владелец кабинета</p><p>Здесь собраны сотрудники, юридические лица и вся работа организации.</p>
       <div class="organization-account-links"><button class="secondary-button" data-account-section="campaigns">${workspace === "publisher" ? "Заявки и размещения" : "Рекламные кампании"}</button><button class="secondary-button" data-account-section="chats">Чаты с контрагентами</button><button class="secondary-button" data-account-section="billing">Транзакции и документы</button></div>
     </section>
     <section class="panel organization-panel"><div class="organization-heading"><div><h2>Сотрудники</h2><p>Личные аккаунты сотрудников получают доступ к этому кабинету с заданными правами.</p></div><button class="primary-button" id="add-organization-member">Добавить сотрудника</button></div>
-      <h3>Пользователи и доступы</h3><div class="organization-members">${organization.members.length ? organization.members.map((member) => `<article class="organization-member"><div><strong>${organizationEscape(member.name)}</strong><small>${organizationEscape(member.email)}</small><p>${Object.entries(organizationPermissionLabels).filter(([key]) => member.permissions[key]).map(([,label]) => label).join(" · ") || "Права не выданы"}</p><small>Доступно РК: ${member.campaignIds.length}</small></div><button class="secondary-button" data-edit-member="${member.id}">Настроить доступ</button></article>`).join("") : '<p>Пользователей пока нет.</p>'}</div>
+      <h3>Пользователи и доступы</h3><div class="organization-members">${organization.members.length ? organization.members.map((member) => `<article class="organization-member"><div><strong>${organizationEscape(member.name)}</strong><small>${organizationEscape(member.email)}${member.id === organization.ownerId ? " · Владелец" : " · Личный вход сотрудника"}</small><p>${Object.entries(organizationPermissionLabels).filter(([key]) => member.permissions[key]).map(([,label]) => label).join(" · ") || "Права не выданы"}</p><small>Доступно РК: ${member.campaignIds.length}</small></div><button class="secondary-button" data-edit-member="${member.id}">Настроить доступ</button></article>`).join("") : '<p>Пользователей пока нет.</p>'}</div>
     </section>
-    <section class="panel organization-panel"><div class="organization-heading"><h2>Юридические лица</h2><button class="secondary-button" id="add-legal-entity">Добавить юрлицо</button></div><p>Юрлица используются внутри этого аккаунта для оформления работы. Добавление юрлица не создаёт новый кабинет или отдельный чат.</p><div>${organization.legalEntities.map((name) => `<div class="organization-legal-entity">${organizationEscape(name)}</div>`).join("") || '<p>Юрлица пока не добавлены.</p>'}</div></section>
+    <section class="panel organization-panel"><div class="organization-heading"><h2>Юридические лица</h2><button class="secondary-button" id="add-legal-entity">Добавить юрлицо</button></div><p>Юрлица используются внутри этого аккаунта для оформления работы. Добавление юрлица не создаёт новый кабинет. Общение можно объединить или разделить через контакты для связи.</p><div>${organization.legalEntities.map((entity) => `<div class="organization-legal-entity"><strong>${organizationEscape(entity.name)}</strong><small>${organizationEscape(entity.contract)} · Баланс: ${formatNumber(entity.balance)} ₽</small></div>`).join("") || '<p>Юрлица пока не добавлены.</p>'}</div></section>
+    ${renderAccountContacts(organization)}
   </div>`;
+  bindAccountContacts(organization, workspace);
+  accountPage = () => renderOrganizations(workspace);
   renderCounterpartyIdentity(workspace);
   screen.querySelectorAll("[data-account-section]").forEach((button) => {
     button.onclick = () => {
@@ -37,7 +40,7 @@ function renderOrganizations(workspace = "advertiser") {
       else render(section);
     };
   });
-  screen.querySelector("#add-legal-entity").onclick = () => organizationNameDialog("Добавить юридическое лицо", (name) => { organization.legalEntities.push(name); renderOrganizations(workspace); });
+  screen.querySelector("#add-legal-entity").onclick = () => organizationNameDialog("Добавить юридическое лицо", (name) => { organization.legalEntities.push({ id: `legal-${Date.now()}`, name, balance: 0, contract: "Не указан", transactions: [], documents: [] }); renderOrganizations(workspace); });
   screen.querySelector("#add-organization-member").onclick = () => organizationMemberDialog(organization, null, workspace);
   screen.querySelectorAll("[data-edit-member]").forEach((button) => { button.onclick = () => organizationMemberDialog(organization, organization.members.find((member) => member.id === button.dataset.editMember), workspace); });
   if (workspace === "advertiser") setActiveNav("profile");
@@ -63,9 +66,9 @@ function organizationMemberDialog(organization, member, workspace) {
   const modal = organizationDialog(member ? "Доступы сотрудника" : "Создать пользовательский аккаунт", `
     <label class="organization-field">Имя<input name="name" required value="${organizationEscape(current.name)}"></label>
     <label class="organization-field">Email<input name="email" type="email" required value="${organizationEscape(current.email)}"></label>
-    <fieldset><legend>Общие права в кабинете организации</legend>${Object.entries(organizationPermissionLabels).filter(([key]) => key !== "chatHistory").map(([key,label]) => `<label class="checkbox-row"><input type="checkbox" name="permission" value="${key}" ${current.permissions[key] ? "checked" : ""}>${label}</label>`).join("")}</fieldset>
+    <fieldset><legend>Общие права в кабинете</legend>${Object.entries(organizationPermissionLabels).filter(([key]) => key !== "chatHistory").map(([key,label]) => `<label class="checkbox-row"><input type="checkbox" name="permission" value="${key}" ${current.permissions[key] ? "checked" : ""}>${label}</label>`).join("")}</fieldset>
     <fieldset><legend>Доступные рекламные кампании</legend><p class="organization-hint">Включайте и отключайте доступ к каждой РК отдельно.</p>${mockData.campaigns.filter((campaign) => organization.campaignIds.includes(campaign.id)).map((campaign) => `<label class="checkbox-row"><input type="checkbox" name="campaign" value="${campaign.id}" ${current.campaignIds.includes(campaign.id) ? "checked" : ""}>${organizationEscape(campaign.name)}</label>`).join("")}</fieldset>
-    <fieldset><legend>Чат организации</legend><label class="checkbox-row"><input type="checkbox" name="permission" value="chatHistory" ${current.permissions.chatHistory ? "checked" : ""}>Доступ к истории чата</label></fieldset>`);
+    <fieldset><legend>Общение</legend><label class="checkbox-row"><input type="checkbox" name="permission" value="chatHistory" ${current.permissions.chatHistory ? "checked" : ""}>Доступ к истории переписки назначенных контактов</label><p class="organization-hint">Состав сотрудников каждого контакта настраивается в разделе «Контакты для связи».</p></fieldset>`);
   modal.querySelector("form").onsubmit = (event) => {
     event.preventDefault();
     const name = modal.querySelector('[name="name"]').value.trim();
@@ -81,8 +84,7 @@ function renderCounterpartyIdentity(workspace) {
   const account = organizations.find((item) => item.id === organizationView[workspace]);
   const member = account.members.find((item) => item.id === account.currentMemberId);
   document.querySelector("#account-name").textContent = account.name;
+  updateLegalHeader(workspace);
   const label = document.querySelector("#account-member");
   if (label) label.textContent = member ? `Сотрудник: ${member.name}` : "";
 }
-
-renderCounterpartyIdentity("advertiser");

@@ -1,14 +1,28 @@
-# Counterparty Account and Organization Rules
+# Counterparty Account Rules
 
-- `BR-ORG-001` — The root is a counterparty account representing an organization. All work belongs to this account: employee user accounts and grants, legal entities, campaigns, placements, conversations, transactions and documents. It is distinct from an employee login and from an individual legal entity.
-- `BR-ORG-002` — An organization can contain multiple legal entities; they do not split the organization's conversations into separate chats.
-- `BR-ORG-003` — Employee user accounts can be created under the root counterparty account and their access configured individually. Employees access the existing account; they do not get independent business cabinets or balances.
-- `BR-ORG-004` — General organization-workspace permissions are **Управление РК**, **Отчёты**, **Деньги**, **Документы**. “Project-level” means these general workspace rights, not a separate project entity.
-- `BR-ORG-005` — Access to individual campaigns can be enabled or disabled for each user. The editor lists the organization's mock campaigns.
-- `BR-ORG-006` — **Доступ к истории чата** is a separately configurable user permission.
-- `BR-ORG-007` — Counterparty communication is between organizations. Employees participate on behalf of their organization; legal-entity count does not determine conversation count.
-- `BR-ORG-008` — In the wireframe, **Аккаунт организации** opens the current root account directly. It supports employee accounts, editing grants and adding named legal entities. There is no create/switch-organization flow inside a personal profile. Links lead to the account’s campaigns/requests, chats and payments/documents sections; the last section remains an existing placeholder. Changes live only in browser-session memory. Account provisioning, authentication, invitations and real permission enforcement are not implemented.
+## Account and users
 
-The intersection of campaign grants with reports, money, documents and historical chat visibility is not yet specified. No role hierarchy, administrator privileges, read/write distinction, automatic access to future campaigns, legal-entity-specific grants or history cutoff is inferred.
+- `BR-ORG-001` — The root is a counterparty account representing an organization. It owns employee access, legal entities, campaigns, placements, conversations, transactions and documents.
+- `BR-ORG-002` — The head account has an ordinary email/password login. Employee accounts have their own logins and operate in the same business cabinet with assigned rights. The wireframe displays the head email and employee identity; real login is out of scope.
+- `BR-ORG-003` — Employees and legal entities are parallel branches. Adding either does not create an independent business cabinet or an employee balance. Work remains with the account when staff changes.
+- `BR-ORG-004` — General workspace permissions are **Управление РК**, **Отчёты**, **Деньги**, **Документы**; individual campaigns have separate grants. These are configuration records, not production enforcement.
+- `BR-ORG-005` — The account owner manages the current demo account. Contacts list their participating employees; staff chat-history access and contact membership are separate settings. In the demo the owner can access all account contacts.
 
-The root account anchors the work; legal entities are parallel to employees, not parents of employee accounts. Adding a legal entity does not require opening another business account. Transaction settlement rules, contractual balances and allocation of transactions among legal entities remain unspecified by this structural decision.
+## Legal context
+
+- `BR-ORG-006` — The persistent header selector chooses the current legal entity within the account. Its balance, contract, transactions and documents form the current financial context.
+- `BR-ORG-007` — Switching legal entities does not reassign existing campaigns, placements, operations or documents. Campaign/request details show their bound entity, contract and balance, including a mismatch notice and an explicit switch action when needed.
+- `BR-ORG-008` — New campaign drafts use the currently selected legal entity. In-session draft fields survive header switching. The wizard remains a fixed UX simulation and does not create persistent campaigns.
+- `BR-ORG-009` — Legal entities have their own fixture balances, contracts, operations and documents. The billing page displays only the selected entity's records. Adding a legal entity starts an empty fixture with zero balance, not another account.
+
+## Contacts for communication
+
+- `BR-ORG-010` — Each account starts with a general contact covering the organization. Additional named contacts can represent legal entities, groups of publisher channels and teams of employees.
+- `BR-ORG-011` — A contact has a name, participating employees, and optional legal-entity/channel scope. An empty scope means no restriction. The general contact remains available across the account's legal entities/channels.
+- `BR-ORG-012` — The account can use one contact for all work or multiple contacts where separate communication is needed. A contact has no independent balance or documents.
+- `BR-ORG-013` — Before entering a placement conversation, the user can choose the sending and receiving contacts from those applicable to the placement. If only one pair is available, **Связаться** opens it directly. The chooser confirms contact creation without sending a message.
+- `BR-ORG-014` — Switching the financial legal context does not itself split a chat. Conversation identity depends on the selected pair of contacts.
+
+## Wireframe scope
+
+All settings, selections, financial values, file metadata and messages are browser-session fixtures. Authentication, real permissions, invitations, file upload, settlement and document generation are not implemented. Fixture matching illustrates contact applicability; production precedence for overlapping contact scopes remains unspecified. Existing conversation histories are preserved when contact settings or placement contact choices change; no automatic history merge is implemented. Historical message links remain accessible as record references.

@@ -247,6 +247,7 @@ function renderSuggestedPlacements() {
 }
 
 renderCampaignCreateStep3 = function () {
+  accountPage = () => renderCampaignCreateStep3();
   screen.innerHTML = `
     <div class="wizard-header">
       <div>
@@ -331,6 +332,7 @@ renderCampaignCreateStep3 = function () {
 };
 
 function renderCampaignCreateStep4() {
+  accountPage = () => renderCampaignCreateStep4();
   const uploadCampaignId = addingPlacements ? activeCampaignId : "campaign-1";
   creativeUploadFormatSelections[uploadCampaignId] = [...creativeUploadFormats()];
   screen.innerHTML = `

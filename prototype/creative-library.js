@@ -68,6 +68,7 @@ function renderCreativeFileCard(file) {
 }
 
 function renderCampaignCreatives() {
+  accountPage = () => renderCampaignCreatives();
   const management = getCampaignManagement(activeCampaignId);
 
   screen.innerHTML = `
@@ -79,6 +80,7 @@ function renderCampaignCreatives() {
         <p>${management.subtitle}</p>
       </div>
 
+      ${renderCampaignLegalContext(activeCampaignId)}
       <p class="creative-upload-note">Креативы можно добавить сейчас или позже — отдельно для каждого формата размещения.</p>
       ${renderCreativeUploadBlocks(activeCampaignId)}
 
@@ -89,6 +91,8 @@ function renderCampaignCreatives() {
   `;
 
   document.querySelector("#creative-library-back").addEventListener("click", () => renderCampaignManagement(activeCampaignId));
+  const legalButton = document.querySelector("#use-campaign-legal");
+  if (legalButton) legalButton.onclick = () => { legalContext.advertiser = campaignLegalEntities[activeCampaignId]; updateLegalHeader("advertiser"); renderCampaignCreatives(); };
   bindCreativeUploadBlocks(activeCampaignId);
   setActiveNav("campaigns");
 }

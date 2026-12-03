@@ -158,6 +158,7 @@ function syncRootMultiSelect(selector, targetArray, summarySelector, emptyText) 
 }
 
 function renderCampaignCreateStep1() {
+  campaignDraft.legalEntityId = currentLegalEntity("advertiser").id;
 
   screen.innerHTML = `
     <div class="wizard-header">
@@ -182,6 +183,7 @@ function renderCampaignCreateStep1() {
 
     <div class="panel form-panel">
       <div class="field">
+        <p class="organization-hint">Юрлицо новой РК: ${organizationEscape(currentLegalEntity("advertiser").name)}</p>
         <label for="campaign-name">Название</label>
         <input id="campaign-name" type="text" value="${campaignDraft.name}" placeholder="Например, Осенняя кампания">
       </div>

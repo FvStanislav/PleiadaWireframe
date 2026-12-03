@@ -28,6 +28,7 @@ function renderManagementPlacement(placement) {
       <div class="management-placement-main">
         <strong>${placement.name}</strong>
         <span class="management-placement-channel">${placement.channelName}</span>
+        <small class="placement-contact-summary">${placementContactSummary(placement.id)}</small>
         <div class="management-placement-meta">
           <span>Стоимость: ${formatNumber(placement.price)} ₽</span>
           ${placement.status ? `<span class="management-status ${managementStatusClass(placement.status)}">${placement.status}</span>` : ""}
@@ -67,6 +68,7 @@ function closeCancelModal() {
 
 function renderCampaignManagement(campaignId = activeCampaignId) {
   activeCampaignId = campaignId || "campaign-1";
+  accountPage = () => renderCampaignManagement(campaignId);
   const campaign = getCampaign(activeCampaignId);
   const management = getCampaignManagement(activeCampaignId);
 
@@ -88,6 +90,7 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
         </div>
       </div>
 
+      ${renderCampaignLegalContext(activeCampaignId)}
       <div class="management-flat-placement-list">
         ${management.placements.map(renderManagementPlacement).join("")}
       </div>
@@ -112,8 +115,13 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
 
   `;
 
+  const legalButton = document.querySelector("#use-campaign-legal");
+  if (legalButton) legalButton.onclick = () => { legalContext.advertiser = campaignLegalEntities[activeCampaignId]; updateLegalHeader("advertiser"); renderCampaignManagement(activeCampaignId); };
   document.querySelector("#management-back").addEventListener("click", () => render("campaigns"));
   document.querySelector("#add-placements").addEventListener("click", () => {
+    legalContext.advertiser = campaignLegalEntities[activeCampaignId];
+    campaignDraft.legalEntityId = campaignLegalEntities[activeCampaignId];
+    updateLegalHeader("advertiser");
     addingPlacements = true;
     if (campaignDraft.contentType !== management.contentType) campaignDraft.media.platforms = [];
     campaignDraft.contentType = management.contentType;
