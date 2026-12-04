@@ -115,6 +115,7 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
 
   `;
 
+  bindAgencyClientLinks();
   const legalButton = document.querySelector("#use-campaign-legal");
   if (legalButton) legalButton.onclick = () => { legalContext.advertiser = campaignLegalEntities[activeCampaignId]; updateLegalHeader("advertiser"); renderCampaignManagement(activeCampaignId); };
   document.querySelector("#management-back").addEventListener("click", () => render("campaigns"));

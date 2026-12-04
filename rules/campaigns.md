@@ -6,7 +6,7 @@
 - `BR-CAM-002` — The campaign list has a **Создать** action for starting a new advertising campaign.
 - `BR-CAM-003` — The **Создать** action opens a separate campaign creation flow.
 - `BR-CAM-004` — Campaign creation is a multi-step flow with separate pages and **Назад / Далее** navigation.
-- `BR-CAM-005` — Step 1 is **Параметры РК** and contains: **Название**, **Формат контента**, **Форматы размещения**, **Бюджет**, and **Для кого закупаем рекламу** (self or agency client). Client mode adds an end-advertiser selector and inline client creation; see `rules/organizations.md`.
+- `BR-CAM-005` — Step 1 is **Параметры РК** and contains: **Название**, **Формат контента**, **Форматы размещения**, **Бюджет**, and **Для кого закупаем рекламу** (self or agency client). Client mode adds agency-client selection, reusable placement-data selection (including the end advertiser) and inline creation; see `rules/organizations.md` and `rules/contracts.md`.
 - `BR-CAM-006` — **Формат контента** is a single-choice field.
 - `BR-CAM-007` — A specific platform is not selected on step 1. Step 2 allows selecting multiple suitable platforms; see `rules/media.md`.
 - `BR-CAM-008` — **Форматы размещения** is a multi-select dropdown whose available values depend on the selected content format.

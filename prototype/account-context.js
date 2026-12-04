@@ -50,7 +50,8 @@ function renderCampaignLegalContext(campaignId) {
   if (!entity) return "";
   const different = legalContext.advertiser !== entity.id;
   const client = account.endAdvertisers.find((client) => client.id === campaignEndAdvertisers[campaignId]);
-  return `<div class="campaign-legal-context"><strong>Юрлицо РК: ${organizationEscape(entity.name)}</strong><span>${organizationEscape(entity.contract)} · Баланс: ${formatNumber(entity.balance)} ₽</span><span>Конечный рекламодатель: ${organizationEscape(client?.name || account.name)}${client ? " · Клиент агентства" : " · Для себя"}</span>${different ? `<p>В блоке баланса выбрано другое юрлицо. Сторона расчётов этой РК остаётся прежней.</p><button class="secondary-button" id="use-campaign-legal">Переключиться на юрлицо РК</button>` : ""}</div>`;
+  const scheme = agencySchemeById(campaignAgencySchemes[campaignId]);
+  return `<div class="campaign-legal-context"><strong>Юрлицо РК: ${organizationEscape(entity.name)}</strong><span>${organizationEscape(entity.contract)} · Баланс: ${formatNumber(entity.balance)} ₽</span><span>Конечный рекламодатель: ${organizationEscape(client?.name || account.name)}${client ? " · Клиент агентства" : " · Для себя"}</span>${scheme ? `<span>Клиент агентства: ${organizationEscape(agencyClientById(scheme.clientId).name)}</span><span>Данные для размещения: ${organizationEscape(scheme.title)} · ${agencyStatus(agencySchemeReady(scheme) ? "Данные заполнены" : "Нужно дополнить данные",agencySchemeReady(scheme))}</span><button class="secondary-button" data-open-agency-client="${scheme.clientId}">Карточка клиента и отчетность</button>` : ""}${different ? `<p>В блоке баланса выбрано другое юрлицо. Сторона расчётов этой РК остаётся прежней.</p><button class="secondary-button" id="use-campaign-legal">Переключиться на юрлицо РК</button>` : ""}</div>`;
 }
 
 function renderAccountContacts(account) {

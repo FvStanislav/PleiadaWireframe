@@ -2,43 +2,24 @@
 
 Prototype version: `0.1.0`
 
-## Current area
+## Current area and task
 
-Organizations, user access and organization-to-organization communication.
+Agency clients and minimal placement/reporting data. The agency client may be an advertiser or an intermediary. Client cards show related campaigns, expenses, results, reusable data schemes and client reporting status.
 
-## Current task
+## Accepted state
 
-Campaigns are open-ended: list cards show creation date and content format, with their bound legal entity retained. Campaign creation no longer asks for a date range. Placement rows and publisher request details show only **Наш контакт** for the current account, without address-pair labels or counterpart internal contacts.
-
-## Last accepted state
-
-- Funding invoices appear as awaiting payment without crediting the balance. Confirmed receipt fixtures store the original payer/bank account; refunds require a written statement, without a standard product action or per-payment cancellation UI. No real payment processing occurs.
-- End advertisers are agency-account client cards, separate from own legal entities. Campaigns select self/client and show end advertiser separately from the payment entity.
-
-- Creation step 1 keeps name, content format, placement formats, budget; additional options remain elsewhere.
-- Step 2 preserves target filters and adds **Платформы** and **Стоимость размещения**.
-- Step 3 uses **В корзину / В корзине**, supports basket removal and updates selected cost and remaining budget.
-- Automatic selection illustrates matching targets, platforms and price within the remaining budget, adding to manual selections. Fixed fixture checks and relevance ordering demonstrate UX; no production optimizer is specified.
-- Campaign management retains one flat placement list, with chats, creatives and cancellation actions. No intermediate purchasing containers are present.
-- Campaign groups/trash, creative library, publisher requests/calendar, shared chats and empty statistics pages remain available.
-- GitHub Pages publishes `prototype/` at `https://fvstanislav.github.io/PleiadaWireframe/`.
+- Agency clients and end advertisers are separate from agency-owned payment legal entities, logins and balances. Quick client creation needs only a name; additional data can follow.
+- Schemes link the client, advertiser, initial agreement/executor and payment entity. A long chain adds only immediate-client agreement data. The Pleiada agreement is reused from the own legal entity. No standard uploads of third-party contracts or acts.
+- Campaign step 1 selects self/client and a reusable scheme for the selected payment entity. Schemes are optional during planning; incomplete readiness remains visible. Existing campaign details link to the client and reporting.
+- Client reporting is either handled independently by the agency or via Pleiada using metadata. Fixed submitted records and editable draft records illustrate statuses; no real ORD submission or legal verification occurs.
+- Existing campaign behavior remains: no splits, open-ended RKs with creation dates/content format, flat placement lists, optional creative upload. Own contacts stay private.
+- Sidebar payment entity remains next to its balance. Invoice requests do not credit it; refunds use a written statement, with no payment reversal controls.
+- All data and edits are session fixtures. Final required reporting fields depend on the ORD and contractual role.
+- Live preview: https://fvstanislav.github.io/PleiadaWireframe/
 
 ## Read for current work
 
-- `rules/organizations.md`
-- `rules/chats.md`
-- `rules/common.md`
-- `prototype/funding-clients.js`
-- `prototype/app.js`
-- `prototype/organizations.js`
-- `prototype/account-context.js`
-- `prototype/organizations.css`
-- `prototype/chats.js`
-- `prototype/management.js`
-- `prototype/publisher.js`
-
-## Prototype entry
-
-`prototype/index.html`
-
-Replace stale current-state information when work moves to another area. Git history is the log.
+- `rules/organizations.md`, `rules/contracts.md`, `rules/campaigns.md`
+- `prototype/agency-clients.js`, `prototype/funding-clients.js`
+- `prototype/account-context.js`, `prototype/management.js`
+- `prototype/organizations.css`, `prototype/app.js`

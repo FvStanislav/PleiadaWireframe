@@ -25,16 +25,19 @@
 
 - `BR-ORG-018` — The platform supports an agency workflow: the agency brings and maintains end advertisers within its own counterparty account. An end advertiser does not require an independent platform account merely to be represented by the agency.
 - `BR-ORG-019` — The agency's own contracting legal entities and its end-advertiser/client records are separate lists. Adding an end advertiser does not add an agency-owned legal entity or create a funding balance for the client.
-- `BR-ORG-020` — An agency campaign identifies its end advertiser separately from the legal entity/contract used for the agency's financial relationship with Pleiada. The wireframe uses name, optional INN and a note for the client card; these are a UI hypothesis, not a complete production onboarding requirement. External client access is not specified.
+- `BR-ORG-020` — An agency campaign identifies its end advertiser separately from the legal entity/contract used for the agency's financial relationship with Pleiada. Client records and end advertisers are distinct: a direct client can be the advertiser or an intermediary ordering for one or more advertisers. External client access is not specified.
 
 ## Funding and agency UI
 
 - `BR-ORG-021` — **Пополнить баланс** requests a funding invoice for the selected agency legal entity/contract and amount. The invoice appears in that entity's documents as **Ожидает оплаты**; generating it does not credit the balance or invent a bank receipt.
 - `BR-ORG-022` — **Зачисленные пополнения** shows confirmed receipt fixtures, including payer, contract, originating bank account and amount. Receipts have no refund/cancellation buttons or refundable-amount prompts.
 - `BR-ORG-023` — A refund requires a written statement. It is not a standard in-product action for cancelling an individual payment: there is no refund request form, payment-level reversal button or refund-request dashboard. Billing contains only a neutral explanatory note. Statement format, submission channel and processing are not yet specified.
-- `BR-ORG-024` — **Клиенты агентства** is accessible from the account page. Users can create/edit client cards without creating legal entities, logins or balances. The list is account-wide and remains the same across payment legal-entity switches.
-- `BR-ORG-025` — Campaign step 1 offers **Для своей организации / Для клиента агентства**. Client mode selects an end advertiser from the account's list and supports inline card creation; the wizard cannot advance without a selected client. Self mode clears the client selection. Existing campaign details show their fixture end advertiser separately from their payment legal entity.
+- `BR-ORG-024` — **Клиенты агентства** is accessible from the account page. Users can create/edit client cards, view linked campaigns, placement expenses, results and reporting readiness without creating legal entities, logins or balances. The list is account-wide and remains the same across payment legal-entity switches.
+- `BR-ORG-025` — Campaign step 1 offers **Для своей организации / Для клиента агентства**. Client mode selects the agency client and optionally a saved placement-data scheme for the selected payment legal entity. A scheme identifies the end advertiser and required contract references; see `rules/contracts.md`. Inline client/scheme/advertiser creation is available. The wizard cannot advance in client mode without a client, but missing scheme data does not prevent planning placements. Self mode clears all agency selections. Existing campaign details show the agency client, end advertiser and data readiness separately from the payment legal entity.
 - `BR-ORG-026` — Adding a payment legal entity uses a form with name, INN, contract number and date. Name and contract are required for the UX demo; no real contract execution or verification occurs.
+
+- `BR-ORG-027` — A client may be created with only a working name and completed later. If the client is also the end advertiser, creation can add the corresponding advertiser card. Existing advertiser cards can be reused across clients. Editing one card does not implicitly rewrite another.
+- `BR-ORG-028` — The client page has campaigns/results, placement-data and reporting views. These views are account-wide; switching the financial legal entity does not hide clients or reassign their existing campaigns. Campaign data selection uses only schemes matching the selected payment legal entity; changing that entity clears a mismatched draft scheme.
 
 ## Contacts for communication
 
