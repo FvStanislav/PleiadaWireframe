@@ -4,7 +4,7 @@ Prototype version: `0.1.0`
 
 ## Current area and task
 
-Creative upload and placement assignments. There is one upload area with context from campaign settings. Each creative card has a multi-select placement dropdown, explicit apply/cancel, replacement confirmation and an unused warning. Confirmed assignments enter placement-specific moderation, independently from placement lifecycle status.
+Creative selection from placement cards now uses a compact right-side drawer with one upload area, search and single-choice campaign creatives. Uploads are preselected; assignment requires Apply and replacement confirmation. Other placements stay unchanged. Escape/backdrop/cancel close without assigning, while uploaded files remain available. Campaign library multi-select, unused warnings and placement-specific moderation remain. Cross-campaign media sharing is only a recommendation under discussion.
 
 ## Accepted state
 

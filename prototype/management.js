@@ -47,17 +47,16 @@ function renderManagementPlacement(placement) {
 }
 
 function openCreativeModal(event) {
-  const modal = document.querySelector("#creative-modal");
-  const creative = creativeForPlacement(activeCampaignId,event.currentTarget.dataset.placementId);
-  const body = modal.querySelector('.creative-modal-empty');
-  body.innerHTML = `<h2>Креатив размещения</h2><p>${creative.file ? creativeUploadEscape(creative.file.name) : "Креатив не назначен"}</p>${creative.assignment ? `<p>${creative.assignment.moderation}</p>` : ""}<button class="primary-button" id="edit-placement-creative">Выбрать в креативах</button>`;
-  body.querySelector('button').onclick = () => {renderCampaignCreatives();const card = creative.file && screen.querySelector(`[data-creative-card="${creative.file.id}"]`);card?.scrollIntoView?.({block:"center"});};
-  modal.hidden = false;
+  openPlacementCreativeDrawer(event.currentTarget.dataset.placementId,event.currentTarget);
 }
 
 function closeCreativeModal() {
   const modal = document.querySelector("#creative-modal");
-  if (modal) modal.hidden = true;
+  if (!modal) return;
+  modal.hidden = true;
+  modal.onkeydown = null;
+  document.body.style.overflow = modal.previousBodyOverflow || "";
+  if (modal.returnFocus?.isConnected) modal.returnFocus.focus();
 }
 
 function openCancelModal(target) {
@@ -102,9 +101,9 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
       </div>
     </div>
 
-    <div class="creative-modal" id="creative-modal" hidden>
+    <div class="creative-modal placement-creative-drawer" id="creative-modal" hidden>
       <div class="creative-modal-backdrop" data-close-creative></div>
-      <div class="creative-modal-dialog" role="dialog" aria-modal="true" aria-label="Креатив">
+      <div class="creative-modal-dialog" role="dialog" aria-modal="true" aria-label="Креатив размещения">
         <button class="creative-modal-close" type="button" aria-label="Закрыть" data-close-creative>×</button>
         <div class="creative-modal-empty"></div>
       </div>

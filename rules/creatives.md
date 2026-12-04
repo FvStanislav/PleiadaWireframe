@@ -23,6 +23,15 @@
 - `BR-CRV-013` — After a confirmed replacement, the new creative is **На модерации** in each affected placement. New assignments also enter this state. Moderation is placement-specific: it does not mark the library file globally or reset unrelated placements. Unchanged assignments retain their existing moderation state. Placement lifecycle statuses remain separate.
 - `BR-CRV-014` — A card with zero placement assignments displays a warning that it is not used in any placement. Replacing a file in its last placement immediately shows that warning on the old file.
 - `BR-CRV-015` — Deselecting a placement removes this creative from it. The confirmation identifies placements that will be left without a creative. It does not silently select a replacement.
-- `BR-CRV-016` — Campaign placement rows show their current creative and its moderation status; the positive moderation indicator appears only for that assignment's approved state. The placement creative modal shows this information and links to the library for selection.
+- `BR-CRV-016` — Campaign placement rows show their current creative and its moderation status; the positive moderation indicator appears only for that assignment's approved state. The placement action opens the right-side creative selection drawer described below.
+
+## Selection from a placement
+
+- `BR-CRV-017` — The placement **Креатив** action opens a compact right-side drawer over campaign management. It keeps the placement/channel and campaign content format visible and shows the current creative and moderation state.
+- `BR-CRV-018` — The drawer provides one file upload/drop area and a searchable single-choice list of creatives already uploaded to the current campaign. A new upload is saved to that campaign's library and preselected, but is not assigned until **Применить** and any replacement confirmation.
+- `BR-CRV-019` — Applying changes only the opened placement. Other placements using either the new or previous file retain their assignments and moderation states. Replacements use the same explicit old/new confirmation as the library and enter placement-specific moderation.
+- `BR-CRV-020` — Closing the drawer, **Отмена**, backdrop or Escape discards the uncommitted placement selection. Files already uploaded remain in the campaign's library. Focus returns to the placement action. Applying closes the drawer and refreshes the placement row.
+
+A cross-campaign media library is a proposal under discussion, not implemented or accepted by this iteration. Drawer choices remain campaign-scoped.
 
 All metadata, assignments and moderation changes are session-only UX fixtures. Real storage, media analysis, token generation, moderation review and publication are not implemented.

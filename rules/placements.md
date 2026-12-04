@@ -29,7 +29,7 @@
 - `BR-PLC-014` — The list is visible immediately, without expandable grouping cards.
 - `BR-PLC-015` — Each placement row includes its channel name; channels do not group or hide placements and do not have an independent lifecycle status.
 - `BR-PLC-016` — A placement shows its name, cost and status when the placement lifecycle has started.
-- `BR-PLC-018` — Each placement has a **Креатив** action. It opens a closable modal showing the current assigned creative and its moderation state, with a link to select a creative in the campaign library; see `rules/creatives.md`.
+- `BR-PLC-018` — Each placement has a **Креатив** action. It opens a right-side drawer with the current creative, one upload area and a searchable selector of previously uploaded campaign creatives. Apply/cancel and replacement confirmation operate on that placement only; see `rules/creatives.md`.
 - `BR-PLC-019` — Next to **Креатив**, a placement can show a positive moderation indicator; hovering or focusing it displays **Креатив промодерирован**.
 - `BR-PLC-020` — Each placement has a pink-red **Отменить** action. In the current wireframe it opens a closable modal and does not execute cancellation.
 - `BR-PLC-021` — A sent placement request enables **Связаться**, opening or creating the selected contact-pair chat with the placement reference in the composer. Applicable sending/receiving contacts can be chosen before entry. Draft placements cannot contact a counterparty.

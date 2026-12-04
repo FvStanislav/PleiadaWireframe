@@ -101,8 +101,8 @@ function renderCampaignCreativeCards() {
     dropdown.querySelector('[data-apply-assignments]').onclick = () => applyCreativeAssignments(fileId,Array.from(dropdown.querySelectorAll('input:checked')).map((input) => input.value));
   });
 }
-function applyCreativeAssignments(fileId,selected) {
-  const campaignId = activeCampaignId, assignments = creativeAssignments(campaignId), file = creativeFiles(campaignId).find((item) => item.id === fileId);
+function applyCreativeAssignments(fileId,selected,{campaignId = activeCampaignId,onApplied} = {}) {
+  const assignments = creativeAssignments(campaignId), file = creativeFiles(campaignId).find((item) => item.id === fileId);
   const placements = getCampaignManagement(campaignId).placements, used = creativeUsage(fileId,campaignId).map((item) => item.id);
   const added = placements.filter((placement) => selected.includes(placement.id) && !used.includes(placement.id));
   const removed = placements.filter((placement) => used.includes(placement.id) && !selected.includes(placement.id));
@@ -110,12 +110,14 @@ function applyCreativeAssignments(fileId,selected) {
   const commit = () => {
     removed.forEach((placement) => {delete assignments[placement.id];});
     added.forEach((placement) => {assignments[placement.id] = {creativeId:fileId,moderation:"На модерации"};});
+    if (onApplied) {onApplied();return;}
     renderCampaignCreativeCards();
     const message = screen.querySelector('#creative-assignment-feedback');
     message.textContent = added.length ? `Изменения сохранены. Креатив отправлен на модерацию в размещениях: ${added.map((p) => p.name).join(", ")}.` : removed.length ? "Изменения сохранены. Креатив снят с выбранных размещений." : "Назначения не изменились.";
   };
   if (!replacements.length && !removed.length) return commit();
   const modal = organizationDialog("Подтвердите изменения",`<p>Креатив: <strong>${creativeUploadEscape(file.name)}</strong></p>${replacements.length ? `<p>В следующих размещениях уже назначен другой креатив:</p><ul>${replacements.map((placement) => `<li>${creativeUploadEscape(placement.name)} · ${creativeUploadEscape(placement.channelName)}<br>${creativeUploadEscape(creativeForPlacement(campaignId,placement.id).file.name)} → ${creativeUploadEscape(file.name)}</li>`).join("")}</ul><p>После замены новый креатив отправится на модерацию отдельно в каждом размещении.</p>` : ""}${removed.length ? `<p>Останутся без креатива: ${removed.map((p) => creativeUploadEscape(p.name)).join(", ")}.</p>` : ""}`);
+  if (screen.querySelector('.placement-creative-drawer:not([hidden])')) modal.classList.add("creative-drawer-confirm");
   modal.querySelector('[type="submit"]').textContent = replacements.length ? "Заменить и отправить на модерацию" : "Снять с размещений";
   modal.querySelector('form').onsubmit = (event) => {event.preventDefault();modal.remove();commit();};
 }
@@ -160,4 +162,55 @@ function bindCreativeUploadBlocks(campaignId) {
   input.onchange = () => {add(input.files);input.value = "";};
   drop.ondragover = (event) => {event.preventDefault();};
   drop.ondrop = (event) => {event.preventDefault();add(event.dataTransfer.files);};refresh();
+}
+
+function openPlacementCreativeDrawer(placementId,opener) {
+  const campaignId = activeCampaignId, placement = getCampaignManagement(campaignId).placements.find((item) => item.id === placementId);
+  const modal = screen.querySelector('#creative-modal'), body = modal.querySelector('.creative-modal-empty');
+  const current = creativeForPlacement(campaignId,placementId);
+  let selectedId = current.file?.id || "";
+  modal.returnFocus = opener;modal.previousBodyOverflow = document.body.style.overflow;
+  body.innerHTML = `<header class="creative-drawer-header"><h2>Креатив размещения</h2><p>${creativeUploadEscape(placement.name)} · ${creativeUploadEscape(placement.channelName)}</p></header>
+    <div class="creative-drawer-body"><p class="creative-drawer-context">${creativeUploadEscape(getCampaignManagement(campaignId).subtitle)}<br>Формат контента: ${creativeUploadEscape(mockData.campaignCreation.contentTypes[getCampaignManagement(campaignId).contentType].label)}</p>
+    <p class="creative-drawer-current">${current.file ? `Сейчас: <strong>${creativeUploadEscape(current.file.name)}</strong><br>${current.assignment.moderation}` : "Креатив пока не назначен"}</p>
+    <div class="creative-drawer-upload" data-drawer-drop><strong>Загрузить новый креатив</strong><span>Перетащите файл или выберите его на компьютере</span><button class="secondary-button" type="button" id="drawer-upload-button">Выбрать файл</button><input type="file" hidden id="drawer-creative-input" aria-label="Загрузить креатив для размещения"></div>
+    <p class="creative-drawer-note">Загруженный файл сохранится в креативах этой РК. Назначение изменится после применения и подтверждения замены.</p>
+    <h3>Загруженные в эту РК</h3><input class="creative-drawer-search" id="drawer-creative-search" type="search" placeholder="Поиск по названию" aria-label="Найти загруженный креатив">
+    <p id="drawer-upload-feedback" class="creative-drawer-note" role="status" aria-live="polite"></p><div id="drawer-creative-list" class="creative-drawer-list"></div></div>
+    <footer class="creative-drawer-footer"><span id="drawer-selection-name"></span><div><button class="secondary-button" type="button" id="drawer-cancel">Отмена</button><button class="primary-button" type="button" id="drawer-apply">Применить</button></div></footer>`;
+  const apply = body.querySelector('#drawer-apply'), search = body.querySelector('#drawer-creative-search'), input = body.querySelector('#drawer-creative-input');
+  const updateSelection = () => {
+    const file = creativeFiles(campaignId).find((item) => item.id === selectedId);
+    body.querySelector('#drawer-selection-name').textContent = file ? `Выбран: ${file.name}` : "Выберите креатив";
+    apply.disabled = !file || selectedId === current.file?.id;
+  };
+  const renderChoices = () => {
+    const files = creativeFiles(campaignId).filter((file) => file.name.toLowerCase().includes(search.value.trim().toLowerCase()));
+    const list = body.querySelector('#drawer-creative-list');
+    list.innerHTML = files.map((file) => `<label class="creative-drawer-choice"><input type="radio" name="placement-creative" value="${file.id}" ${file.id === selectedId ? "checked" : ""}><span class="creative-drawer-thumbnail">${creativeUploadEscape(file.kind)}</span><span class="creative-drawer-choice-info"><strong>${creativeUploadEscape(file.name)}</strong><small>${creativeUploadEscape(file.dimensions)} · ${creativeUploadEscape(file.format)} · ${creativeUploadEscape(file.size)}</small><small>${file.id === current.file?.id ? "Сейчас в этом размещении" : `Используется в размещениях: ${creativeUsage(file.id,campaignId).length}`}</small></span></label>`).join("") || '<p class="creative-drawer-note">Креативы не найдены. Загрузите файл или измените поиск.</p>';
+    list.querySelectorAll('input').forEach((radio) => radio.onchange = () => {selectedId = radio.value;updateSelection();});updateSelection();
+  };
+  const upload = (files) => {
+    const first = Array.from(files)[0];if (!first) return;
+    addCreativeUploadFiles(campaignId,[first]);selectedId = creativeFiles(campaignId).at(-1).id;search.value = "";renderChoices();
+    body.querySelector('#drawer-upload-feedback').textContent = `Добавлен ${first.name}. Нажмите «Применить», чтобы назначить его размещению.`;
+  };
+  search.oninput = renderChoices;
+  body.querySelector('#drawer-upload-button').onclick = () => input.click();
+  input.onchange = () => {upload(input.files);input.value = "";};
+  const drop = body.querySelector('[data-drawer-drop]');drop.ondragover = (event) => event.preventDefault();drop.ondrop = (event) => {event.preventDefault();upload(event.dataTransfer.files);};
+  body.querySelector('#drawer-cancel').onclick = closeCreativeModal;
+  apply.onclick = () => {
+    const selected = [...new Set([...creativeUsage(selectedId,campaignId).map((item) => item.id),placementId])];
+    applyCreativeAssignments(selectedId,selected,{campaignId,onApplied:() => {closeCreativeModal();renderCampaignManagement(campaignId);screen.querySelector(`.creative-open[data-placement-id="${placementId}"]`).focus();}});
+  };
+  modal.onkeydown = (event) => {
+    if (event.key === "Escape") {event.preventDefault();closeCreativeModal();return;}
+    if (event.key !== "Tab") return;
+    const focusable = Array.from(modal.querySelectorAll('button:not(:disabled),input:not(:disabled)')).filter((item) => !item.closest('[hidden]'));
+    const first = focusable[0],last = focusable.at(-1);
+    if (event.shiftKey && document.activeElement === first) {event.preventDefault();last.focus();}
+    else if (!event.shiftKey && document.activeElement === last) {event.preventDefault();first.focus();}
+  };
+  modal.hidden = false;document.body.style.overflow = "hidden";renderChoices();modal.querySelector('button[data-close-creative]').focus();
 }
