@@ -4,7 +4,7 @@ Prototype version: `0.1.0`
 
 ## Current area and task
 
-Agency clients and minimal placement/reporting data. The agency client may be an advertiser or an intermediary. Client cards show related campaigns, expenses, results, reusable data schemes and client reporting status.
+Creative upload and placement assignments. There is one upload area with context from campaign settings. Each creative card has a multi-select placement dropdown, explicit apply/cancel, replacement confirmation and an unused warning. Confirmed assignments enter placement-specific moderation, independently from placement lifecycle status.
 
 ## Accepted state
 
@@ -19,7 +19,6 @@ Agency clients and minimal placement/reporting data. The agency client may be an
 
 ## Read for current work
 
-- `rules/organizations.md`, `rules/contracts.md`, `rules/campaigns.md`
-- `prototype/agency-clients.js`, `prototype/funding-clients.js`
-- `prototype/account-context.js`, `prototype/management.js`
-- `prototype/organizations.css`, `prototype/app.js`
+- `rules/creatives.md`, `rules/placements.md`
+- `prototype/creative-library.js`, `prototype/placements.js`
+- `prototype/management.js`, `prototype/management.css`

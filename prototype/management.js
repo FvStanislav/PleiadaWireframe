@@ -21,7 +21,8 @@ function getCampaignManagement(campaignId = activeCampaignId) {
 }
 
 function renderManagementPlacement(placement) {
-  const moderationPassed = placement.status && placement.status !== "Модерация";
+  const creative = creativeForPlacement(activeCampaignId,placement.id);
+  const moderationPassed = creative.assignment?.moderation === "Промодерирован";
 
   return `
     <div class="management-placement-row" data-placement-row-id="${placement.id}">
@@ -29,6 +30,7 @@ function renderManagementPlacement(placement) {
         <strong>${placement.name}</strong>
         <span class="management-placement-channel">${placement.channelName}</span>
         <small class="placement-contact-summary">${placementContactSummary(placement.id)}</small>
+        <small class="placement-creative-summary">${creative.file ? `${creativeUploadEscape(creative.file.name)} · ${creative.assignment.moderation}` : "Креатив не назначен"}</small>
         <div class="management-placement-meta">
           <span>Стоимость: ${formatNumber(placement.price)} ₽</span>
           ${placement.status ? `<span class="management-status ${managementStatusClass(placement.status)}">${placement.status}</span>` : ""}
@@ -44,9 +46,13 @@ function renderManagementPlacement(placement) {
   `;
 }
 
-function openCreativeModal() {
+function openCreativeModal(event) {
   const modal = document.querySelector("#creative-modal");
-  if (modal) modal.hidden = false;
+  const creative = creativeForPlacement(activeCampaignId,event.currentTarget.dataset.placementId);
+  const body = modal.querySelector('.creative-modal-empty');
+  body.innerHTML = `<h2>Креатив размещения</h2><p>${creative.file ? creativeUploadEscape(creative.file.name) : "Креатив не назначен"}</p>${creative.assignment ? `<p>${creative.assignment.moderation}</p>` : ""}<button class="primary-button" id="edit-placement-creative">Выбрать в креативах</button>`;
+  body.querySelector('button').onclick = () => {renderCampaignCreatives();const card = creative.file && screen.querySelector(`[data-creative-card="${creative.file.id}"]`);card?.scrollIntoView?.({block:"center"});};
+  modal.hidden = false;
 }
 
 function closeCreativeModal() {

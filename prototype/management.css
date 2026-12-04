@@ -393,6 +393,23 @@
   font-size: 13px;
 }
 
+.creative-unified-upload { margin-bottom: 24px; }
+.creative-unified-upload .creative-drop-zone { min-height: 160px; padding: 22px; }
+.creative-upload-context { font-size: 13px; line-height: 1.7; margin: 0 0 14px; }
+.creative-upload-context span { color: #687083; }
+.creative-unused-warning { color: #8c5a1d; background: #fff5df; border-radius: 8px; padding: 12px; font-size: 12px; line-height: 1.5; }
+.creative-usage-count { color: #687083; font-size: 12px; margin: 20px 0 12px; }
+.creative-placement-select { margin-top: 16px; border: 1px solid #dfe3ea; border-radius: 8px; }
+.creative-placement-select summary { padding: 12px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.creative-placement-options { max-height: 280px; overflow-y: auto; border-top: 1px solid #eceef2; }
+.creative-placement-option { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border-bottom: 1px solid #eceef2; font-size: 12px; cursor: pointer; }
+.creative-placement-option input { margin-top: 3px; flex-shrink: 0; }
+.creative-placement-option span { min-width: 0; overflow-wrap: anywhere; }
+.creative-placement-option small { display: block; color: #687083; margin-top: 5px; }
+.creative-assignment-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 12px; }
+.creative-assignment-feedback { color: #28664d; font-size: 13px; line-height: 1.5; }
+.placement-creative-summary { font-size: 12px; color: #687083; overflow-wrap: anywhere; }
+
 @media (max-width: 900px) {
   .management-page-header-row,
   .management-placement-row,

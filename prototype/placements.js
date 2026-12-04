@@ -334,7 +334,8 @@ renderCampaignCreateStep3 = function () {
 function renderCampaignCreateStep4() {
   accountPage = () => renderCampaignCreateStep4();
   const uploadCampaignId = addingPlacements ? activeCampaignId : "campaign-1";
-  creativeUploadFormatSelections[uploadCampaignId] = [...creativeUploadFormats()];
+  const uploadContentType = addingPlacements ? getCampaignManagement(uploadCampaignId).contentType : campaignDraft.contentType || getCampaignManagement(uploadCampaignId).contentType;
+  creativeUploadContexts[uploadCampaignId] = {contentType:uploadContentType,formats:addingPlacements ? [...mockData.campaignCreation.contentTypes[uploadContentType].placements] : [...campaignDraft.placements]};
   screen.innerHTML = `
     <div class="wizard-header">
       <div>
@@ -356,10 +357,10 @@ function renderCampaignCreateStep4() {
 
     <section class="panel creative-upload-panel">
       <div class="creative-upload-header">
-        <h2>Креативы по форматам размещения · необязательно</h2>
+        <h2>Загрузка креативов · необязательно</h2>
         <p>Необязательный шаг. Добавьте материалы сейчас или загрузите их позже в разделе «Креативы».</p>
       </div>
-      ${renderCreativeUploadBlocks(uploadCampaignId)}
+      ${renderCreativeUploadBlocks(uploadCampaignId,true)}
     </section>
 
     <div class="wizard-actions">
