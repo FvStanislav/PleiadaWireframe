@@ -19,9 +19,9 @@
 
 .organization-account-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
 .account-member { font-size: 11px; color: #687083; margin-top: 5px; }
-#legal-context { margin-left: auto; }
-.legal-header-label { display: flex; align-items: center; gap: 8px; color: #687083; font-size: 12px; }
-.legal-header-label select { max-width: 260px; padding: 8px; border: 1px solid #dfe3ea; border-radius: 8px; background: #fff; font: inherit; color: #16181d; }
+#legal-context { margin: 12px 0 8px; width: 100%; }
+.legal-header-label { display: grid; gap: 5px; color: #687083; font-size: 11px; }
+.legal-header-label select { width: 100%; min-width: 0; max-width: 100%; padding: 8px; border: 1px solid #dfe3ea; border-radius: 8px; background: #fff; font: inherit; color: #16181d; }
 .organization-field select { padding: 11px; border: 1px solid #d9dde5; border-radius: 8px; font: inherit; width: 100%; background: #fff; }
 .organization-legal-entity small { display: block; margin-top: 6px; color: #687083; font-size: 12px; }
 .campaign-legal-context { display: grid; gap: 8px; padding: 16px; border: 1px solid #dfe3ea; border-radius: 10px; background: #fff; margin: 0 0 20px; font-size: 13px; }
@@ -32,7 +32,7 @@
 .account-table td, .account-table th { padding: 12px 8px; border-bottom: 1px solid #eceef2; }
 .placement-contact-summary { font-size: 11px; color: #687083; }
 .chat-contact-caption { margin: 6px 0 0; color: #687083; font-size: 12px; }
-@media (max-width: 900px) { .topbar { flex-wrap: wrap; gap: 12px; } .legal-header-label select { max-width: 190px; } }
+@media (max-width: 900px) { .topbar { flex-wrap: wrap; gap: 12px; } }
 .funding-source { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 20px 0; border-top: 1px solid #eceef2; }
 .funding-source button { flex-shrink: 0; }
 .finance-details { display: grid; grid-template-columns: minmax(110px, 160px) minmax(0, 1fr); gap: 8px 16px; font-size: 13px; }
@@ -41,3 +41,6 @@
 .finance-error { color: #b74455; font-size: 13px; }
 #add-draft-client { margin-top: 10px; }
 @media (max-width: 900px) { .funding-source { flex-direction: column; } }
+
+.account-main { flex: 1; }
+.campaign-list-card-legal { color: #818898; font-size: 12px; margin: 5px 0 12px; }

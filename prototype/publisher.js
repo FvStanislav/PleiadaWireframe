@@ -165,6 +165,7 @@ function renderPublisherSidebar(activeKey) {
       <div class="account-main">
         <div class="account-name" id="account-name"></div>
         <div class="account-member" id="account-member"></div>
+        <div id="legal-context"></div>
         <div class="account-balance-label">Баланс</div>
         <div class="account-balance">${mockData.client.balance}</div>
       </div>

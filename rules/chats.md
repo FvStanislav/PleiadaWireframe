@@ -7,7 +7,7 @@
 - `BR-CHT-005` — Entry from a placement opens the organization conversation under the current side’s own contact with a removable placement link in the composer. Links can be sent with or without text and stay attached to the sent message.
 - `BR-CHT-006` — The chat header shows the counterpart organization and only the current side’s own contact, marked as private. Messages show the author and organization.
 - `BR-CHT-007` — The conversation lists joint sent-request/placement records for the current side’s own contact, with available campaign, channel, status, amount and date information. Any listed record can be attached to a message.
-- `BR-CHT-008` — Legal-entity selection in the header changes financial context, not conversation identity or history. Drafts remain separate per workspace and conversation.
+- `BR-CHT-008` — Legal-entity selection next to the balance changes financial context, not conversation identity or history. Drafts remain separate per workspace and conversation.
 - `BR-CHT-009` — In the demo, owners see all account conversations. Other employees require both chat-history permission and membership of the account's contact. Account/contact membership is simulated and is not production authorization.
 - `BR-CHT-010` — Draft placements with no sent request cannot initiate contact. The current advertiser fixtures use lifecycle status to illustrate a sent request; all incoming publisher request fixtures have been sent.
 

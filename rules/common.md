@@ -8,7 +8,7 @@ Pleiada currently has two separate interface workspaces: advertiser and publishe
 - `BR-COM-002` — **Рекламные кампании** is the advertiser workspace's main campaign list.
 - `BR-COM-003` — **Отчеты** provides advertiser reporting.
 - `BR-COM-004` — **Аккаунт организации** manages organizations, their users, access grants and legal entities; see `rules/organizations.md`.
-- `BR-COM-005` — **Платежи и документы** displays the currently selected legal entity’s fixture balance, contract, transactions and documents. A persistent header selector changes the legal context.
+- `BR-COM-005` — **Платежи и документы** displays the currently selected legal entity’s fixture balance, contract, transactions and documents. A persistent selector next to the balance in the sidebar changes the legal context in both workspaces.
 - `BR-COM-006` — **Помощь** provides documentation and support.
 - `BR-COM-007` — The main navigation displays the counterparty account name, the current employee and a mock balance.
 - `BR-COM-008` — A small low-emphasis **Кабинет паблишера** control is shown in the top bar of the advertiser workspace.

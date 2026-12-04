@@ -10,16 +10,16 @@
 
 ## Legal context
 
-- `BR-ORG-006` — The persistent header selector chooses the current legal entity within the account. Its balance, contract, transactions and documents form the current financial context.
+- `BR-ORG-006` — The persistent selector next to the balance in the sidebar chooses the current legal entity within the account. Its balance, contract, transactions and documents form the current financial context.
 - `BR-ORG-007` — Switching legal entities does not reassign existing campaigns, placements, operations or documents. Campaign/request details show their bound entity, contract and balance, including a mismatch notice and an explicit switch action when needed.
-- `BR-ORG-008` — New campaign drafts use the currently selected legal entity. In-session draft fields survive header switching. The wizard remains a fixed UX simulation and does not create persistent campaigns.
+- `BR-ORG-008` — New campaign drafts use the currently selected legal entity. In-session draft fields survive legal-entity switching. The wizard remains a fixed UX simulation and does not create persistent campaigns.
 - `BR-ORG-009` — Legal entities have their own fixture balances, contracts, operations and documents. The billing page displays only the selected entity's records. Adding a legal entity starts an empty fixture with zero balance, not another account.
 
 ## Funding, reporting and refunds
 
 - `BR-ORG-015` — Legal entities are registered under the counterparty account together with their contract. Reporting and crediting of funds are attributed to that legal entity/contract within the account.
 - `BR-ORG-016` — A refund can return funds only to the same legal entity and the same bank account from which the funds were received. Another entity or a freely entered destination account cannot replace the original funding source.
-- `BR-ORG-017` — Funding records must retain the originating legal entity, bank account and contract; refunds must remain linked to the source funding records. The wireframe provides a source-specific request form with fixed refundable-amount fixtures. Partial amounts can be entered to demonstrate UX, but production allocation and refundable-amount calculation are not specified.
+- `BR-ORG-017` — Funding records retain the originating legal entity, bank account and contract for reconciliation and refunds. Allocation and refund-processing details remain unspecified; no payment-by-payment reversal flow is provided.
 
 ## Agency clients
 
@@ -30,8 +30,8 @@
 ## Funding and agency UI
 
 - `BR-ORG-021` — **Пополнить баланс** requests a funding invoice for the selected agency legal entity/contract and amount. The invoice appears in that entity's documents as **Ожидает оплаты**; generating it does not credit the balance or invent a bank receipt.
-- `BR-ORG-022` — **Зачисленные пополнения** shows fixed confirmed receipt fixtures, including payer, contract, originating bank account and amount. **Оформить возврат** opens a request tied to that receipt. The payer, account and contract are read-only and copied from the original record.
-- `BR-ORG-023` — A submitted refund request remains visible under its original legal entity. Submission does not execute a transfer or reduce the displayed balance. The demo prevents a second pending request on the same receipt and caps the entered amount at a fixed fixture value; this does not establish production reservation or refund-processing rules.
+- `BR-ORG-022` — **Зачисленные пополнения** shows confirmed receipt fixtures, including payer, contract, originating bank account and amount. Receipts have no refund/cancellation buttons or refundable-amount prompts.
+- `BR-ORG-023` — A refund requires a written statement. It is not a standard in-product action for cancelling an individual payment: there is no refund request form, payment-level reversal button or refund-request dashboard. Billing contains only a neutral explanatory note. Statement format, submission channel and processing are not yet specified.
 - `BR-ORG-024` — **Клиенты агентства** is accessible from the account page. Users can create/edit client cards without creating legal entities, logins or balances. The list is account-wide and remains the same across payment legal-entity switches.
 - `BR-ORG-025` — Campaign step 1 offers **Для своей организации / Для клиента агентства**. Client mode selects an end advertiser from the account's list and supports inline card creation; the wizard cannot advance without a selected client. Self mode clears the client selection. Existing campaign details show their fixture end advertiser separately from their payment legal entity.
 - `BR-ORG-026` — Adding a payment legal entity uses a form with name, INN, contract number and date. Name and contract are required for the UX demo; no real contract execution or verification occurs.

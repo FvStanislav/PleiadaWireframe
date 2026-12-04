@@ -50,7 +50,7 @@ function renderCampaignLegalContext(campaignId) {
   if (!entity) return "";
   const different = legalContext.advertiser !== entity.id;
   const client = account.endAdvertisers.find((client) => client.id === campaignEndAdvertisers[campaignId]);
-  return `<div class="campaign-legal-context"><strong>Юрлицо РК: ${organizationEscape(entity.name)}</strong><span>${organizationEscape(entity.contract)} · Баланс: ${formatNumber(entity.balance)} ₽</span><span>Конечный рекламодатель: ${organizationEscape(client?.name || account.name)}${client ? " · Клиент агентства" : " · Для себя"}</span>${different ? `<p>В шапке выбрано другое юрлицо. Сторона расчётов этой РК остаётся прежней.</p><button class="secondary-button" id="use-campaign-legal">Переключиться на юрлицо РК</button>` : ""}</div>`;
+  return `<div class="campaign-legal-context"><strong>Юрлицо РК: ${organizationEscape(entity.name)}</strong><span>${organizationEscape(entity.contract)} · Баланс: ${formatNumber(entity.balance)} ₽</span><span>Конечный рекламодатель: ${organizationEscape(client?.name || account.name)}${client ? " · Клиент агентства" : " · Для себя"}</span>${different ? `<p>В блоке баланса выбрано другое юрлицо. Сторона расчётов этой РК остаётся прежней.</p><button class="secondary-button" id="use-campaign-legal">Переключиться на юрлицо РК</button>` : ""}</div>`;
 }
 
 function renderAccountContacts(account) {
@@ -166,7 +166,7 @@ renderPublisherRequestDetail = function(requestId, panel = "") {
   if (!entity) return;
   const node = document.createElement("div");
   node.className = "campaign-legal-context";
-  node.innerHTML = `<strong>Юрлицо размещения: ${organizationEscape(entity.name)}</strong><span>${organizationEscape(entity.contract)} · Баланс: ${formatNumber(entity.balance)} ₽</span>${legalContext.publisher !== entity.id ? '<p>Переключение юрлица в шапке не меняет сторону расчётов этого размещения.</p><button class="secondary-button" id="use-request-legal">Переключиться на юрлицо размещения</button>' : ""}`;
+  node.innerHTML = `<strong>Юрлицо размещения: ${organizationEscape(entity.name)}</strong><span>${organizationEscape(entity.contract)} · Баланс: ${formatNumber(entity.balance)} ₽</span>${legalContext.publisher !== entity.id ? '<p>Переключение юрлица в блоке баланса не меняет сторону расчётов этого размещения.</p><button class="secondary-button" id="use-request-legal">Переключиться на юрлицо размещения</button>' : ""}`;
   screen.querySelector(".publisher-detail-heading").after(node);
   const topic = chatAllTopics().find((topic) => topic.requestId === requestId);
   if (topic) {

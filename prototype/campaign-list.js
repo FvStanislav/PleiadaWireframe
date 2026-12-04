@@ -200,11 +200,13 @@ function createCampaignGroup() {
 }
 
 function renderCampaignListCard(campaign) {
+  const legalEntity = currentAccount("advertiser").legalEntities.find((entity) => entity.id === campaignLegalEntities[campaign.id]);
   return `
     <article class="campaign-list-card" data-campaign-id="${campaign.id}" role="button" tabindex="0">
       <div class="campaign-list-card-main">
         <div class="campaign-list-card-content">
           <div class="campaign-list-card-title">${campaign.name}</div>
+          <div class="campaign-list-card-legal">Юрлицо: ${organizationEscape(legalEntity?.name || "Не указано")}</div>
           <div class="campaign-list-card-meta">
             <div>
               <span>Даты</span>
@@ -377,5 +379,3 @@ renderCampaigns = function () {
     createCampaignGroup();
   });
 };
-
-render("campaigns");

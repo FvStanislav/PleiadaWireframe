@@ -18,7 +18,6 @@
       <strong>Pleiada</strong>
       <span class="muted">wireframe</span>
     </div>
-    <div id="legal-context"></div>
     <button class="workspace-switch" id="workspace-switch" type="button">Кабинет паблишера</button>
     <span class="version" id="version">v0.1.0</span>
   </header>
@@ -30,6 +29,7 @@
         <div class="account-main">
           <div class="account-name" id="account-name"></div>
           <div class="account-member" id="account-member"></div>
+          <div id="legal-context"></div>
           <div class="account-balance-label">Баланс</div>
           <div class="account-balance" id="account-balance"></div>
         </div>
@@ -87,5 +87,6 @@
   <script src="organizations.js"></script>
   <script src="account-context.js"></script>
   <script src="funding-clients.js"></script>
+  <script>render("campaigns");</script>
 </body>
 </html>
