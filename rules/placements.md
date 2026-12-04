@@ -43,3 +43,5 @@
 - `BR-PLC-026` — Campaign cards display a breakdown of placement statuses; placements without a lifecycle status appear as **Без статуса** in summaries and chat context.
 
 Specific channel names, placement names, statuses, demographic distributions, relevance values, prices, budget numbers and date ranges shown in the prototype are mock fixture data unless separately defined as business rules.
+
+In placement rows and publisher request details, the only contact label is **Наш контакт** for the current account’s own internal contact. No sender/recipient pair or counterpart internal contact is shown. The counterpart organization and ordinary message authorship remain distinct from private internal contact names.

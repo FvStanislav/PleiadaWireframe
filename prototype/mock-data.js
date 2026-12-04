@@ -195,7 +195,6 @@ const mockData = {
     "contentType": "longVideo",
     "title": "Управление рекламной кампанией",
     "subtitle": "Рекламная кампания 1",
-    "dateRange": "01.11.2026 — 30.11.2026",
     "budget": 48400,
     "placements": [
       {

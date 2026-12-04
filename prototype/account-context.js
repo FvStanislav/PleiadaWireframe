@@ -130,7 +130,7 @@ function placementContactSummary(placementId) {
   const pair = topicContactPair(topic);
   const base = baseChatParty(topic);
   const party = {...base,advertiserContactId:pair.advertiser,publisherContactId:pair.publisher};
-  return `Связь: ${organizationEscape(conversationContactCaption(party,"advertiser"))}`;
+  return organizationEscape(conversationContactCaption(party,"advertiser"));
 }
 function beginContactForTopic(workspace, topic) {
   if (!topic.requestSent) return;
@@ -153,7 +153,7 @@ function beginContactForTopic(workspace, topic) {
   const selected = topicContactPair(topic);
   if (ownContacts.length === 1) {open(ownContacts[0].id);return;}
   const options = (contacts,id) => contacts.map((contact) => `<option value="${contact.id}" ${id === contact.id ? "selected" : ""}>${organizationEscape(contact.name)}</option>`).join("");
-  const modal = organizationDialog("Связаться по размещению", `<p>${organizationEscape(topic.channel)} · ${organizationEscape(topic.label)}</p><label class="organization-field">От нашего контакта<select name="own">${options(ownContacts,selected[workspace])}</select></label><p class="organization-hint">Откроется переписка с организацией от вашего контакта, со ссылкой на размещение. Контрагент не видит ваше внутреннее разделение. Сообщение не отправится автоматически.</p>`);
+  const modal = organizationDialog("Связаться по размещению", `<p>${organizationEscape(topic.channel)} · ${organizationEscape(topic.label)}</p><label class="organization-field">Наш контакт<select name="own">${options(ownContacts,selected[workspace])}</select></label><p class="organization-hint">Откроется переписка с организацией от вашего контакта, со ссылкой на размещение. Контрагент не видит ваше внутреннее разделение. Сообщение не отправится автоматически.</p>`);
   modal.querySelector('[type="submit"]').textContent = "Связаться";
   modal.querySelector("form").onsubmit = (event) => {event.preventDefault();const ownId=modal.querySelector('[name="own"]').value;modal.remove();open(ownId);};
 }
@@ -172,7 +172,7 @@ renderPublisherRequestDetail = function(requestId, panel = "") {
   if (topic) {
     const pair = topicContactPair(topic);
     const party = {...baseChatParty(topic), advertiserContactId:pair.advertiser, publisherContactId:pair.publisher};
-    node.insertAdjacentHTML("beforeend", `<small>Связь: ${organizationEscape(conversationContactCaption(party,"publisher"))}</small>`);
+    node.insertAdjacentHTML("beforeend", `<small>${organizationEscape(conversationContactCaption(party,"publisher"))}</small>`);
   }
   node.querySelector("button")?.addEventListener("click", () => {legalContext.publisher=entity.id;updateLegalHeader("publisher");renderPublisherRequestDetail(requestId,panel);});
 };

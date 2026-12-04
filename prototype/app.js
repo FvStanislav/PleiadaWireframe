@@ -37,8 +37,6 @@ const campaignDraft = {
   contentType: "",
   placements: [],
   budget: "",
-  dateFrom: "",
-  dateTo: "",
   media: {
     platforms: [],
     priceFrom: "",
@@ -134,13 +132,9 @@ function placementOptions() {
 function saveStep1Fields() {
   const name = document.querySelector("#campaign-name");
   const budget = document.querySelector("#campaign-budget");
-  const dateFrom = document.querySelector("#campaign-date-from");
-  const dateTo = document.querySelector("#campaign-date-to");
 
   if (name) campaignDraft.name = name.value;
   if (budget) campaignDraft.budget = budget.value;
-  if (dateFrom) campaignDraft.dateFrom = dateFrom.value;
-  if (dateTo) campaignDraft.dateTo = dateTo.value;
 }
 
 function syncRootMultiSelect(selector, targetArray, summarySelector, emptyText) {
@@ -216,19 +210,6 @@ function renderCampaignCreateStep1() {
         </div>
       </div>
 
-      <div class="field">
-        <label>Даты проведения</label>
-        <div class="date-range">
-          <div>
-            <span class="sub-label">С</span>
-            <input id="campaign-date-from" type="date" value="${campaignDraft.dateFrom}">
-          </div>
-          <div>
-            <span class="sub-label">По</span>
-            <input id="campaign-date-to" type="date" value="${campaignDraft.dateTo}">
-          </div>
-        </div>
-      </div>
     </div>
 
     <div class="wizard-actions">

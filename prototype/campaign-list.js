@@ -2,7 +2,6 @@ mockData.campaignManagement2 = {
   "contentType": "posts",
   "title": "Управление рекламной кампанией",
   "subtitle": "Рекламная кампания 2",
-  "dateRange": "10.11.2026 — 10.12.2026",
   "budget": 76200,
   "placements": [
     {
@@ -28,7 +27,6 @@ mockData.campaignManagement3 = {
   "contentType": "longVideo",
   "title": "Управление рекламной кампанией",
   "subtitle": "Рекламная кампания 3",
-  "dateRange": "01.12.2026 — 31.12.2026",
   "budget": 113500,
   "placements": [
     {
@@ -54,7 +52,7 @@ mockData.campaigns = [
   {
     "id": "campaign-1",
     "name": "Рекламная кампания 1",
-    "dateRange": "01.11.2026 — 30.11.2026",
+    "createdAt": "01.11.2026",
     "budget": 48400,
     "status": "В работе",
     "managementKey": "campaignManagement",
@@ -63,7 +61,7 @@ mockData.campaigns = [
   {
     "id": "campaign-2",
     "name": "Рекламная кампания 2",
-    "dateRange": "10.11.2026 — 10.12.2026",
+    "createdAt": "10.11.2026",
     "budget": 76200,
     "status": "Черновик",
     "managementKey": "campaignManagement2",
@@ -72,7 +70,7 @@ mockData.campaigns = [
   {
     "id": "campaign-3",
     "name": "Рекламная кампания 3",
-    "dateRange": "01.12.2026 — 31.12.2026",
+    "createdAt": "01.12.2026",
     "budget": 113500,
     "status": "Завершена",
     "managementKey": "campaignManagement3",
@@ -201,6 +199,7 @@ function createCampaignGroup() {
 
 function renderCampaignListCard(campaign) {
   const legalEntity = currentAccount("advertiser").legalEntities.find((entity) => entity.id === campaignLegalEntities[campaign.id]);
+  const contentFormat = mockData.campaignCreation.contentTypes[mockData[campaign.managementKey].contentType].label;
   return `
     <article class="campaign-list-card" data-campaign-id="${campaign.id}" role="button" tabindex="0">
       <div class="campaign-list-card-main">
@@ -209,8 +208,12 @@ function renderCampaignListCard(campaign) {
           <div class="campaign-list-card-legal">Юрлицо: ${organizationEscape(legalEntity?.name || "Не указано")}</div>
           <div class="campaign-list-card-meta">
             <div>
-              <span>Даты</span>
-              <strong>${campaign.dateRange}</strong>
+              <span>Дата создания</span>
+              <strong>${campaign.createdAt}</strong>
+            </div>
+            <div>
+              <span>Формат контента</span>
+              <strong>${contentFormat}</strong>
             </div>
             <div>
               <span>Бюджет</span>

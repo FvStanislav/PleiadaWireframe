@@ -6,13 +6,13 @@
 - `BR-CAM-002` — The campaign list has a **Создать** action for starting a new advertising campaign.
 - `BR-CAM-003` — The **Создать** action opens a separate campaign creation flow.
 - `BR-CAM-004` — Campaign creation is a multi-step flow with separate pages and **Назад / Далее** navigation.
-- `BR-CAM-005` — Step 1 is **Параметры РК** and contains: **Название**, **Формат контента**, **Форматы размещения**, **Бюджет**, **Даты проведения**, and **Для кого закупаем рекламу** (self or agency client). Client mode adds an end-advertiser selector and inline client creation; see `rules/organizations.md`.
+- `BR-CAM-005` — Step 1 is **Параметры РК** and contains: **Название**, **Формат контента**, **Форматы размещения**, **Бюджет**, and **Для кого закупаем рекламу** (self or agency client). Client mode adds an end-advertiser selector and inline client creation; see `rules/organizations.md`.
 - `BR-CAM-006` — **Формат контента** is a single-choice field.
 - `BR-CAM-007` — A specific platform is not selected on step 1. Step 2 allows selecting multiple suitable platforms; see `rules/media.md`.
 - `BR-CAM-008` — **Форматы размещения** is a multi-select dropdown whose available values depend on the selected content format.
 - `BR-CAM-009` — Additional options are not selected during campaign creation. Their selection belongs elsewhere; that interface is not yet defined.
 - `BR-CAM-010` — **Бюджет** is a monetary field.
-- `BR-CAM-011` — **Даты проведения** is a date range selected through calendar controls.
+- `BR-CAM-011` — Campaigns are open-ended containers with no scheduled date range or expiration date. Creation records a non-editable creation date; placement dates remain attributes of individual placements.
 - `BR-CAM-012` — Changing **Формат контента** resets the selected placement formats because their available values depend on the content format.
 - `BR-CAM-013` — Step 2 is **Подбор медиа**. Its media-selection fields and constraints are defined in `rules/media.md`.
 - `BR-CAM-014` — **Назад** from step 2 returns to step 1 while preserving the current in-session prototype state.
@@ -21,7 +21,7 @@
 - `BR-CAM-017` — Step 4 is **Загрузка креатива**. Its upload interface is defined in `rules/creatives.md`.
 - `BR-CAM-018` — **Назад** from step 4 returns to step 3.
 - `BR-CAM-019` — Step 4 is optional. Continuing or skipping ends the wizard and opens the campaign’s **Креативы** section; see `rules/creatives.md`.
-- `BR-CAM-024` — The campaign list displays cards showing campaign name, its bound legal entity in small muted text, date range, budget, campaign status, placement count and a breakdown of placement statuses.
+- `BR-CAM-024` — The campaign list displays cards showing campaign name, its bound legal entity in small muted text, creation date, content-format name, budget, campaign status, placement count and a breakdown of placement statuses.
 - `BR-CAM-025` — Clicking a campaign card or its **Перейти** action opens that campaign's **Управление рекламной кампанией** page.
 - `BR-CAM-027` — A campaign card has a trash/delete icon that moves the campaign into the campaign trash in the current prototype session.
 - `BR-CAM-028` — Campaign cards may be grouped under a named campaign group in the main campaign list; campaigns without a group remain standalone cards.
