@@ -18,7 +18,7 @@ Pleiada currently has two separate interface workspaces: advertiser and publishe
 - `BR-COM-012` — **Заявки**, **Календарь**, **Чаты** and **Аккаунт организации** are defined publisher screens; the remaining publisher sections stay as placeholders until their individual flows are explicitly defined.
 - `BR-COM-013` — In publisher mode, the top-bar switch becomes **Кабинет рекламодателя** and returns to the advertiser workspace.
 
-- `BR-COM-014` — **Статистика** is the first navigation item in both workspaces. Advertiser statistics demonstrates available metrics by content format, platform and placement type; publisher statistics remains a placeholder. See `rules/statistics.md`.
+- `BR-COM-014` — **Статистика** is the first navigation item in both workspaces. Advertiser statistics presents a campaign-results dashboard with filters and format-specific metrics; publisher statistics remains a placeholder. See `rules/statistics.md`.
 
 Publisher request and calendar behavior is defined in `rules/publisher.md`. Shared advertiser/publisher chat behavior is defined in `rules/chats.md`.
 

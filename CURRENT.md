@@ -4,7 +4,7 @@ Prototype version: `0.1.0`
 
 ## Current area and task
 
-Advertiser **Статистика**: interactive content-format, platform and placement-type selectors show the concrete obtainable MVP metrics, source and calculation with fixed illustrative values. Tracking and Telegram top conditions can be toggled. No live collection or owner-only statistics. Publisher screen unchanged.
+Advertiser **Статистика**: campaign-results dashboard with format tabs, advertiser/campaign/platform/placement/date/status filters, KPI tiles, result-by-placement-date chart, execution status, ranking and sortable placement table with a detail drawer. Format-specific fixed fixture data; no live collection or owner-only metrics. Publisher screen unchanged.
 
 ## Accepted state
 
