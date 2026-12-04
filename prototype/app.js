@@ -517,7 +517,7 @@ function renderPlaceholder(current) {
 
 function render(name) {
   if (name === "statistics") {
-    screen.innerHTML = '<div class="page-header"><h1>Статистика</h1></div>';
+    renderAdvertiserStatistics();
   } else if (name === "campaigns") {
     renderCampaigns();
   } else if (name === "media-library") {
