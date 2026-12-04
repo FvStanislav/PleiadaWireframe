@@ -4,7 +4,7 @@ Prototype version: `0.1.0`
 
 ## Current area and task
 
-Creative selection from placement cards now uses a compact right-side drawer with one upload area, search and single-choice campaign creatives. Uploads are preselected; assignment requires Apply and replacement confirmation. Other placements stay unchanged. Escape/backdrop/cancel close without assigning, while uploaded files remain available. Campaign library multi-select, unused warnings and placement-specific moderation remain. Cross-campaign media sharing is only a recommendation under discussion.
+Organization media library: files live once in **Медиатека**, organized by client/advertiser with type and name filters. Campaign creatives are connected references with local placement usage. Campaigns can import multiple files; placement drawers switch between campaign creatives and the shared catalog, filtered to the current advertiser by default. Cross-campaign reuse preserves independent assignments/moderation. Existing upload, confirmation and unused-warning flows remain.
 
 ## Accepted state
 
@@ -19,6 +19,6 @@ Creative selection from placement cards now uses a compact right-side drawer wit
 
 ## Read for current work
 
-- `rules/creatives.md`, `rules/placements.md`
-- `prototype/creative-library.js`, `prototype/placements.js`
-- `prototype/management.js`, `prototype/management.css`
+- `rules/creatives.md`, `rules/placements.md`, `rules/common.md`
+- `prototype/media-library.js`, `prototype/creative-library.js`, `prototype/placements.js`
+- `prototype/management.js`, `prototype/management.css`, `prototype/index.html`, `prototype/app.js`

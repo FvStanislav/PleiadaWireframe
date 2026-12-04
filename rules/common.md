@@ -4,7 +4,7 @@
 
 Pleiada currently has two separate interface workspaces: advertiser and publisher. They share the prototype shell but have different top-level navigation and content.
 
-- `BR-COM-001` — The advertiser workspace top-level navigation consists of **Статистика**, **Рекламные кампании**, **Отчеты**, **Чаты**, **Аккаунт организации**, **Платежи и документы**, **Помощь**.
+- `BR-COM-001` — The advertiser workspace top-level navigation consists of **Статистика**, **Рекламные кампании**, **Медиатека**, **Отчеты**, **Чаты**, **Аккаунт организации**, **Платежи и документы**, **Помощь**.
 - `BR-COM-002` — **Рекламные кампании** is the advertiser workspace's main campaign list.
 - `BR-COM-003` — **Отчеты** provides advertiser reporting.
 - `BR-COM-004` — **Аккаунт организации** manages organizations, their users, access grants and legal entities; see `rules/organizations.md`.
