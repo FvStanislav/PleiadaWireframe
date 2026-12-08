@@ -35,6 +35,7 @@ function renderManagementPlacement(placement) {
           <span>Стоимость: ${formatNumber(placement.price)} ₽</span>
           ${placement.status ? `<span class="management-status ${managementStatusClass(placement.status)}">${placement.status}</span>` : ""}
         </div>
+        ${renderPlacementPublicStats(placement)}
       </div>
       <div class="management-placement-actions">
         ${moderationPassed ? `<span class="moderation-ok" tabindex="0" data-tooltip="Креатив промодерирован" aria-label="Креатив промодерирован">✓</span>` : ""}
@@ -96,6 +97,7 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
       </div>
 
       ${renderCampaignLegalContext(activeCampaignId)}
+      ${management.contentType === "outdoor" ? renderCampaignOutdoorMap(management.placements) : ""}
       <div class="management-flat-placement-list">
         ${management.placements.map(renderManagementPlacement).join("")}
       </div>
@@ -120,6 +122,7 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
 
   `;
 
+  bindCampaignOutdoorMap();
   bindAgencyClientLinks();
   const legalButton = document.querySelector("#use-campaign-legal");
   if (legalButton) legalButton.onclick = () => { legalContext.advertiser = campaignLegalEntities[activeCampaignId]; updateLegalHeader("advertiser"); renderCampaignManagement(activeCampaignId); };

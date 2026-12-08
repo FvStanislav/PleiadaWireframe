@@ -46,4 +46,6 @@
 - `BR-CAM-023` — The management page has an **Добавить размещения** action that opens media selection for the current campaign, followed by placement selection and creative upload. The prototype returns to the same campaign without persisting or recalculating the mock list.
 - `BR-CAM-026` — The management page has a **Креативы** action next to **Добавить размещения** that opens the campaign creative library defined in `rules/creatives.md`.
 
+- `BR-CAM-038` — Campaign management shows available public placement counters inline and, for outdoor campaigns, a map with color-coded markers reflecting existing placement statuses. See `rules/statistics.md`.
+
 Steps 1–4 are the complete campaign-creation wizard currently defined. Campaign management begins after the wizard.

@@ -48,6 +48,30 @@ mockData.campaignManagement3 = {
   ]
 };
 
+
+mockData.campaignManagement4 = {
+  contentType:"outdoor",title:"Управление рекламной кампанией",subtitle:"Наружная реклама · Санкт-Петербург",budget:280000,
+  placements:[
+    {id:"ooh-1",name:"Биллборд · Московский пр., 109",channelId:"ooh-channel-1",channelName:"Наружная реклама",price:60000,status:"Опубликовано",mapPosition:[58,76]},
+    {id:"ooh-2",name:"Цифровой экран · Лиговский пр., 52",channelId:"ooh-channel-2",channelName:"Наружная реклама",price:85000,status:"Опубликовано",mapPosition:[62,43]},
+    {id:"ooh-3",name:"Сити · Каменноостровский пр., 35",channelId:"ooh-channel-1",channelName:"Наружная реклама",price:42000,status:"Ждет публикации",mapPosition:[39,26]},
+    {id:"ooh-4",name:"Пиллар · Невский пр., 90",channelId:"ooh-channel-1",channelName:"Наружная реклама",price:38000,status:"Согласование",mapPosition:[50,49]},
+    {id:"ooh-5",name:"Биллборд · Пулковское ш., 15",channelId:"ooh-channel-2",channelName:"Наружная реклама",price:45000,status:"Отменено",mapPosition:[69,90]},
+    {id:"ooh-6",name:"Цифровой экран · Средний пр. В.О., 48",channelId:"ooh-channel-2",channelName:"Наружная реклама",price:10000,status:"Модерация",mapPosition:[22,47]}
+  ]
+};
+mockData.campaignManagement5 = {
+  contentType:"posts",title:"Управление рекламной кампанией",subtitle:"Посевы · декабрь",budget:70000,
+  placements:[
+    {id:"tg-demo-1",name:"Пост 1",channelId:"tg-channel-1",channelName:"Город говорит",platform:"Telegram",price:25000,status:"Опубликовано",publicStats:{views:68420,reactions:482,comments:86,forwards:186}},
+    {id:"tg-demo-2",name:"Пост 2",channelId:"tg-channel-2",channelName:"Петербург сегодня",platform:"Telegram",price:18000,status:"Опубликовано",publicStats:{views:35200,reactions:294,comments:32,forwards:104}},
+    {id:"tg-demo-3",name:"Пост 3",channelId:"tg-channel-3",channelName:"Куда пойти",platform:"Telegram",price:12000,status:"Ждет публикации"},
+    {id:"tg-demo-4",name:"Пост 4",channelId:"tg-channel-4",channelName:"Городские истории",platform:"VK",price:15000,status:"Опубликовано"}
+  ]
+};
+Object.assign(mockData.campaignManagement.placements[0],{platform:"YouTube",publicStats:{views:23413,reactions:654,comments:42}});
+Object.assign(mockData.campaignManagement3.placements[0],{platform:"YouTube",publicStats:{views:128000,reactions:3240,comments:186}});
+
 mockData.campaigns = [
   {
     "id": "campaign-1",
@@ -75,7 +99,9 @@ mockData.campaigns = [
     "status": "Завершена",
     "managementKey": "campaignManagement3",
     "group": "VK Диваны"
-  }
+  },
+  {id:"campaign-4",name:"Наружная реклама · Санкт-Петербург",createdAt:"03.12.2026",budget:280000,status:"В работе",managementKey:"campaignManagement4",group:null},
+  {id:"campaign-5",name:"Посевы · декабрь",createdAt:"04.12.2026",budget:70000,status:"В работе",managementKey:"campaignManagement5",group:null}
 ];
 
 const campaignListState = {

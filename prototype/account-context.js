@@ -2,7 +2,7 @@
 let accountPage = () => render("campaigns");
 const legalContext = { advertiser: "legal-ad-1", publisher: "legal-pub-1" };
 const topicContactAssignments = {};
-const campaignLegalEntities = { "campaign-1": "legal-ad-1", "campaign-2": "legal-ad-2", "campaign-3": "legal-ad-1" };
+const campaignLegalEntities = { "campaign-1": "legal-ad-1", "campaign-2": "legal-ad-2", "campaign-3": "legal-ad-1", "campaign-4": "legal-ad-1", "campaign-5": "legal-ad-1" };
 organizations.forEach((account) => {
   account.ownerId = account.currentMemberId;
   account.legalEntities = account.legalEntities.map((name, index) => ({

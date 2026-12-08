@@ -1,8 +1,4 @@
 const screens = {
-  statistics: {
-    title: "Статистика",
-    text: ""
-  },
   campaigns: {
     title: "Рекламные кампании",
     text: "Основной список рекламных кампаний."
@@ -516,9 +512,8 @@ function renderPlaceholder(current) {
 }
 
 function render(name) {
-  if (name === "statistics") {
-    renderAdvertiserStatistics();
-  } else if (name === "campaigns") {
+  if (name === "statistics") name = "campaigns";
+  if (name === "campaigns") {
     renderCampaigns();
   } else if (name === "media-library") {
     renderOrganizationMediaLibrary();

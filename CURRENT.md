@@ -4,7 +4,7 @@ Prototype version: `0.1.0`
 
 ## Current area and task
 
-Advertiser **Статистика**: compact format-specific dashboards using documented public Telegram and per-video YouTube counters, Telegram calendar snapshots and optional own link tracking. VK/MAX/TikTok show no unsupported counters. Outdoor uses one schematic map and address-program table; no assumed OTS or play logs. No plan/actual, benchmarks, galleries or synthetic presence KPIs. Fixed fixtures only; publisher screen unchanged.
+Advertiser campaign management: no standalone Statistics section. Public counters embedded in placement rows; outdoor map uses campaign-specific status colors and links to placement rows. Added separate outdoor and Telegram fixtures; no new API integrations. Publisher screen unchanged.
 
 ## Accepted state
 
@@ -17,5 +17,5 @@ Advertiser **Статистика**: compact format-specific dashboards using do
 
 ## Read for current work
 
-- `rules/statistics.md`, `rules/common.md`, `rules/formats.md`
-- `prototype/statistics.js`, `prototype/statistics.css`, `prototype/app.js`, `prototype/index.html`
+- `rules/statistics.md`, `rules/common.md`, `rules/campaigns.md`
+- `prototype/management.js`, `prototype/statistics.js`, `prototype/statistics.css`, `prototype/campaign-list.js`, `prototype/index.html`

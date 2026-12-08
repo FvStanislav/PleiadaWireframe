@@ -4,7 +4,7 @@
 
 Pleiada currently has two separate interface workspaces: advertiser and publisher. They share the prototype shell but have different top-level navigation and content.
 
-- `BR-COM-001` — The advertiser workspace top-level navigation consists of **Статистика**, **Рекламные кампании**, **Медиатека**, **Отчеты**, **Чаты**, **Аккаунт организации**, **Платежи и документы**, **Помощь**.
+- `BR-COM-001` — The advertiser workspace top-level navigation consists of **Рекламные кампании**, **Медиатека**, **Отчеты**, **Чаты**, **Аккаунт организации**, **Платежи и документы**, **Помощь**.
 - `BR-COM-002` — **Рекламные кампании** is the advertiser workspace's main campaign list.
 - `BR-COM-003` — **Отчеты** provides advertiser reporting.
 - `BR-COM-004` — **Аккаунт организации** manages organizations, their users, access grants and legal entities; see `rules/organizations.md`.
@@ -18,7 +18,7 @@ Pleiada currently has two separate interface workspaces: advertiser and publishe
 - `BR-COM-012` — **Заявки**, **Календарь**, **Чаты** and **Аккаунт организации** are defined publisher screens; the remaining publisher sections stay as placeholders until their individual flows are explicitly defined.
 - `BR-COM-013` — In publisher mode, the top-bar switch becomes **Кабинет рекламодателя** and returns to the advertiser workspace.
 
-- `BR-COM-014` — **Статистика** is the first navigation item in both workspaces. Advertiser statistics presents a campaign-results dashboard with filters and format-specific metrics; publisher statistics remains a placeholder. See `rules/statistics.md`.
+- `BR-COM-014` — Advertiser public placement statistics and outdoor map are embedded in campaign management; no standalone advertiser statistics navigation item. Publisher **Статистика** remains a placeholder. See `rules/statistics.md`.
 
 Publisher request and calendar behavior is defined in `rules/publisher.md`. Shared advertiser/publisher chat behavior is defined in `rules/chats.md`.
 
