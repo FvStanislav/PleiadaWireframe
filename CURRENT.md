@@ -4,7 +4,7 @@ Prototype version: `0.1.0`
 
 ## Current area and task
 
-Advertiser **Статистика**: campaign-results dashboard with format tabs, advertiser/campaign/platform/placement/date/status filters, KPI tiles, result-by-placement-date chart, execution status, ranking and sortable placement table with a detail drawer. Format-specific fixed fixture data; no live collection or owner-only metrics. Publisher screen unchanged.
+Advertiser **Статистика**: advertiser overview and four existing format dashboards prioritize observable media results, Telegram equal-age accumulation and plan/actual, comparable procurement, library and execution. Outdoor has OOH/DOOH views, schematic address map and optional independently toggled OTS/logs demo scenarios. Video counters remain per video. Direct response is secondary; no fake audience or ROI. Fixed fixtures only; publisher screen unchanged.
 
 ## Accepted state
 
