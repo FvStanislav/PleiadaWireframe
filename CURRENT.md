@@ -4,7 +4,7 @@ Prototype version: `0.1.0`
 
 ## Current area and task
 
-Advertiser **Статистика**: advertiser overview and four existing format dashboards prioritize observable media results, Telegram equal-age accumulation and plan/actual, comparable procurement, library and execution. Outdoor has OOH/DOOH views, schematic address map and optional independently toggled OTS/logs demo scenarios. Video counters remain per video. Direct response is secondary; no fake audience or ROI. Fixed fixtures only; publisher screen unchanged.
+Advertiser **Статистика**: compact format-specific dashboards using documented public Telegram and per-video YouTube counters, Telegram calendar snapshots and optional own link tracking. VK/MAX/TikTok show no unsupported counters. Outdoor uses one schematic map and address-program table; no assumed OTS or play logs. No plan/actual, benchmarks, galleries or synthetic presence KPIs. Fixed fixtures only; publisher screen unchanged.
 
 ## Accepted state
 
