@@ -66,7 +66,7 @@ mockData.campaignManagement5 = {
     {id:"tg-demo-1",name:"Пост 1",channelId:"tg-channel-1",channelName:"Город говорит",platform:"Telegram",price:25000,status:"Опубликовано",publicStats:{views:68420,reactions:482,comments:86,forwards:186}},
     {id:"tg-demo-2",name:"Пост 2",channelId:"tg-channel-2",channelName:"Петербург сегодня",platform:"Telegram",price:18000,status:"Опубликовано",publicStats:{views:35200,reactions:294,comments:32,forwards:104}},
     {id:"tg-demo-3",name:"Пост 3",channelId:"tg-channel-3",channelName:"Куда пойти",platform:"Telegram",price:12000,status:"Ждет публикации"},
-    {id:"tg-demo-4",name:"Пост 4",channelId:"tg-channel-4",channelName:"Городские истории",platform:"VK",price:15000,status:"Опубликовано"}
+    {id:"tg-demo-4",name:"Пост 4",channelId:"tg-channel-4",channelName:"Городские истории",platform:"Telegram",price:15000,status:"Опубликовано"}
   ]
 };
 Object.assign(mockData.campaignManagement.placements[0],{platform:"YouTube",publicStats:{views:23413,reactions:654,comments:42}});
@@ -110,6 +110,11 @@ const campaignListState = {
   pendingDeleteId: null
 };
 
+mockData.campaigns.forEach((c,i)=>{
+  const m=mockData[c.managementKey];
+  m.platform=["YouTube","VK","YouTube","Наружная реклама","Telegram"][i];
+  m.placements.forEach((p,k)=>{p.platform=m.platform;p.forecast=[32000,45000,27000,18000,12000][k];});
+});
 function openCampaignFromList(campaignId) {
   renderCampaignManagement(campaignId);
 }
@@ -189,7 +194,7 @@ function renderCampaignTrashItems() {
   return deletedCampaigns.map((campaign) => `
     <div class="campaign-trash-item">
       <div>
-        <strong>${campaign.name}</strong>
+        <strong>${organizationEscape(campaign.name)}</strong>
         <span>${campaign.group ? `Группа: ${campaign.group}` : "Без группы"}</span>
       </div>
       <div class="campaign-trash-item-actions">
@@ -230,7 +235,7 @@ function renderCampaignListCard(campaign) {
     <article class="campaign-list-card" data-campaign-id="${campaign.id}" role="button" tabindex="0">
       <div class="campaign-list-card-main">
         <div class="campaign-list-card-content">
-          <div class="campaign-list-card-title">${campaign.name}</div>
+          <div class="campaign-list-card-title">${organizationEscape(campaign.name)}</div>
           <div class="campaign-list-card-legal">Юрлицо: ${organizationEscape(legalEntity?.name || "Не указано")}</div>
           <div class="campaign-list-card-meta">
             <div>
@@ -239,7 +244,7 @@ function renderCampaignListCard(campaign) {
             </div>
             <div>
               <span>Формат контента</span>
-              <strong>${contentFormat}</strong>
+              <strong>${contentFormat}${mockData[campaign.managementKey].contentType==="outdoor"?"":" · "+mockData[campaign.managementKey].platform}</strong>
             </div>
             <div>
               <span>Бюджет</span>
@@ -351,7 +356,7 @@ renderCampaigns = function () {
     </div>
   `;
 
-  document.querySelector("#create-campaign").addEventListener("click", () => { addingPlacements = false; render("campaign-create-step1"); });
+  document.querySelector("#create-campaign").addEventListener("click", () => { startPlan(); render("campaign-create-step1"); });
   document.querySelector("#create-group").addEventListener("click", openCreateGroupModal);
   document.querySelector("#open-campaign-trash").addEventListener("click", openCampaignTrashModal);
 

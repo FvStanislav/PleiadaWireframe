@@ -4,7 +4,7 @@ Prototype version: `0.1.0`
 
 ## Current area and task
 
-Advertiser campaign management: no standalone Statistics section. Public counters embedded in placement rows; outdoor map uses campaign-specific status colors and links to placement rows. Added separate outdoor and Telegram fixtures; no new API integrations. Publisher screen unchanged.
+Single-platform digital campaign wizard, media plan, forecast CPM and inline plan/actual. Session-only digital campaign and placement examples.
 
 ## Accepted state
 
@@ -17,5 +17,5 @@ Advertiser campaign management: no standalone Statistics section. Public counter
 
 ## Read for current work
 
-- `rules/statistics.md`, `rules/common.md`, `rules/campaigns.md`
-- `prototype/management.js`, `prototype/statistics.js`, `prototype/statistics.css`, `prototype/campaign-list.js`, `prototype/index.html`
+- `rules/formats.md`, `rules/media.md`, `rules/placements.md`, `rules/statistics.md`, `rules/common.md`, `rules/campaigns.md`
+- `prototype/plan.js`, `prototype/placements.js`, `prototype/management.js`, `prototype/statistics.js`, `prototype/statistics.css`, `prototype/campaign-list.js`, `prototype/index.html`

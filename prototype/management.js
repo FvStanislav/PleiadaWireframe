@@ -31,6 +31,7 @@ function renderManagementPlacement(placement) {
         <span class="management-placement-channel">${placement.channelName}</span>
         <small class="placement-contact-summary">${placementContactSummary(placement.id)}</small>
         <small class="placement-creative-summary">${creative.file ? `${creativeUploadEscape(creative.file.name)} · ${creative.assignment.moderation}` : "Креатив не назначен"}</small>
+        ${rowPlan(placement)}
         <div class="management-placement-meta">
           <span>Стоимость: ${formatNumber(placement.price)} ₽</span>
           ${placement.status ? `<span class="management-status ${managementStatusClass(placement.status)}">${placement.status}</span>` : ""}
@@ -88,7 +89,7 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
             <h1>${management.title}</h1>
             <span class="management-status ${managementStatusClass(campaign.status)}">${campaign.status}</span>
           </div>
-          <p>${management.subtitle}</p>
+          <p>${organizationEscape(management.subtitle)} · ${management.platform}</p>
         </div>
         <div class="management-header-actions">
           <button class="secondary-button" id="open-creatives">Креативы</button>
@@ -97,6 +98,7 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
       </div>
 
       ${renderCampaignLegalContext(activeCampaignId)}
+      ${summaryPlan(management)}
       ${management.contentType === "outdoor" ? renderCampaignOutdoorMap(management.placements) : ""}
       <div class="management-flat-placement-list">
         ${management.placements.map(renderManagementPlacement).join("")}
@@ -132,7 +134,10 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
     campaignDraft.legalEntityId = campaignLegalEntities[activeCampaignId];
     updateLegalHeader("advertiser");
     addingPlacements = true;
-    if (campaignDraft.contentType !== management.contentType) campaignDraft.media.platforms = [];
+    resetPlan();
+    campaignDraft.media.platforms = management.contentType==="outdoor"?[]:[management.platform];
+    campaignDraft.cpm=management.cpm||"";
+    campaignDraft.placements=management.formats||[];
     campaignDraft.contentType = management.contentType;
     campaignDraft.budget = String(management.budget);
     render("campaign-create-step2");

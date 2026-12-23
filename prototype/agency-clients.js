@@ -67,7 +67,7 @@ function renderAgencyClient(clientId,tab = "overview") {
   screen.querySelectorAll('[data-client-campaign]').forEach((button) => button.onclick = () => renderCampaignManagement(button.dataset.clientCampaign));
   screen.querySelector('#new-client-campaign')?.addEventListener('click',() => {
     const scheme = agencyClientSchemes(client.id).find((item) => item.legalEntityId === currentLegalEntity("advertiser").id);
-    Object.assign(campaignDraft,{advertiserMode:"client",agencyClientId:client.id,agencySchemeId:scheme?.id || null,endAdvertiserId:scheme?.advertiserId || null}); render("campaign-create-step1");
+    startPlan(); Object.assign(campaignDraft,{advertiserMode:"client",agencyClientId:client.id,agencySchemeId:scheme?.id || null,endAdvertiserId:scheme?.advertiserId || null}); render("campaign-create-step1");
   });
   screen.querySelector('#add-client-advertiser')?.addEventListener('click',() => agencyAdvertiserDialog(client,null,() => renderAgencyClient(clientId,"data")));
   screen.querySelectorAll('[data-edit-advertiser]').forEach((button) => button.onclick = () => agencyAdvertiserDialog(client,agencyAdvertiser(button.dataset.editAdvertiser),() => renderAgencyClient(clientId,"data")));

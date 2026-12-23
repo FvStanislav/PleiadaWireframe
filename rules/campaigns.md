@@ -8,7 +8,7 @@
 - `BR-CAM-004` — Campaign creation is a multi-step flow with separate pages and **Назад / Далее** navigation.
 - `BR-CAM-005` — Step 1 is **Параметры РК** and contains: **Название**, **Формат контента**, **Форматы размещения**, **Бюджет**, and **Для кого закупаем рекламу** (self or agency client). Client mode adds agency-client selection, reusable placement-data selection (including the end advertiser) and inline creation; see `rules/organizations.md` and `rules/contracts.md`.
 - `BR-CAM-006` — **Формат контента** is a single-choice field.
-- `BR-CAM-007` — A specific platform is not selected on step 1. Step 2 allows selecting multiple suitable platforms; see `rules/media.md`.
+- `BR-CAM-007` — Digital РК uses one required platform on step 1 and an optional maximum forecast CPM. Adding placements keeps that platform. Outdoor has no platform picker.
 - `BR-CAM-008` — **Форматы размещения** is a multi-select dropdown whose available values depend on the selected content format.
 - `BR-CAM-009` — Additional options are not selected during campaign creation. Their selection belongs elsewhere; that interface is not yet defined.
 - `BR-CAM-010` — **Бюджет** is a monetary field.
@@ -43,7 +43,7 @@
 - `BR-CAM-020` — **Управление рекламной кампанией** displays the campaign name/subtitle and one continuous list of placements belonging directly to the campaign.
 - `BR-CAM-021` — Each placement row shows placement name, channel, cost, status (when present) and placement actions.
 - `BR-CAM-022` — Placements are visible immediately, without expandable intermediate containers or channel grouping.
-- `BR-CAM-023` — The management page has an **Добавить размещения** action that opens media selection for the current campaign, followed by placement selection and creative upload. The prototype returns to the same campaign without persisting or recalculating the mock list.
+- `BR-CAM-023` — Добавить размещения uses the same platform. Digital selections are reflected in the current session on completion. Outdoor uses static examples.
 - `BR-CAM-026` — The management page has a **Креативы** action next to **Добавить размещения** that opens the campaign creative library defined in `rules/creatives.md`.
 
 - `BR-CAM-038` — Campaign management shows available public placement counters inline and, for outdoor campaigns, a map with color-coded markers reflecting existing placement statuses. See `rules/statistics.md`.

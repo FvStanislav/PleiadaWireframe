@@ -91,7 +91,7 @@ function renderSelectionPlacementCard(placement) {
       <div class="media-card-header">
         <div>
           <div class="media-card-kicker">${placement.type}${selectionPlatform(placement) ? ` · ${selectionPlatform(placement)}` : ""}</div>
-          <h3>${placement.name}</h3>
+          <h3>${placement.name}</h3>${offerLine(placement)}
         </div>
         <div class="media-card-actions">
           <div class="media-price">
@@ -102,30 +102,30 @@ function renderSelectionPlacementCard(placement) {
             class="selection-toggle ${isAdded ? "is-added" : ""}"
             data-placement-id="${placement.id}"
             aria-pressed="${isAdded}"
-          >${isAdded ? "В корзине" : "В корзину"}</button>
+          >${isAdded ? "В плане" : "В план"}</button>
         </div>
       </div>
 
       <div class="media-metrics">
         <div class="media-metric"><span>Подписчиков</span><strong>${formatNumber(placement.subscribers)}</strong></div>
-        <div class="media-metric"><span>Просмотров</span><strong>${formatNumber(placement.views)}</strong></div>
-        <div class="media-metric"><span>Охват</span><strong>${formatNumber(placement.reach)}</strong></div>
+        <div class="media-metric"><span>Медиана просмотров</span><strong>${formatNumber(placement.views)}</strong></div>
+        <div class="media-metric"><span>Охват</span><strong>${placement.reach==null?"—":formatNumber(placement.reach)}</strong></div>
         <div class="media-metric"><span>ER</span><strong>${placement.er}%</strong></div>
         <div class="media-metric"><span>ERR</span><strong>${placement.err}%</strong></div>
         <div class="media-metric"><span>Публикаций в месяц</span><strong>${placement.publicationsPerMonth}</strong></div>
       </div>
 
-      <div class="audience-grid">
+      ${placement.gender?`<small>Аудитория · данные автора</small><div class="audience-grid">
         ${renderGenderAudience(placement.gender)}
         ${renderAgeAudience(placement.age)}
-      </div>
+      </div>`:'<small>Данных об аудитории нет</small>'}
     </article>
   `;
 }
 
 function selectionInventory() {
   const selection = mockData.campaignCreation.placementSelection;
-  return [...selection.placements, ...selection.suggestedPlacements];
+  return planOffers([...selection.placements, ...selection.suggestedPlacements]);
 }
 
 function selectionPlatform(placement) {
@@ -135,6 +135,14 @@ function selectionPlatform(placement) {
 function matchesSelectionFilters(placement) {
   const filters = campaignDraft.media;
   const within = (value, from, to) => (from === "" || value >= Number(from)) && (to === "" || value <= Number(to));
+  if (campaignDraft.contentType!=="outdoor") {
+    if(campaignDraft.cpm && costPerThousand(placement)>Number(campaignDraft.cpm)) return false;
+    if(filters.language && filters.language!==placement.language) return false;
+    if(filters.region && filters.region!==placement.region) return false;
+    if(!within(placement.publicationsPerMonth,filters.frequencyFrom,filters.frequencyTo)) return false;
+    if(!placement.gender && (filters.geography.length || filters.gender.length || filters.ageFrom!=="" || filters.ageTo!=="")) return false;
+    if(placement.reach==null && (filters.reachFrom!=="" || filters.reachTo!=="")) return false;
+  }
   if (!within(placement.price, filters.priceFrom, filters.priceTo)) return false;
   if (campaignDraft.contentType !== "outdoor" && filters.platforms.length && !filters.platforms.includes(selectionPlatform(placement))) return false;
   for (const key of ["subscribers", "views", "reach", "er", "err"]) {
@@ -171,18 +179,21 @@ function renderSelectionCart() {
   const total = items.reduce((sum, placement) => sum + placement.price, 0);
   const remaining = selectionBudget() - total;
   root.innerHTML = `
-    <div class="cart-heading"><h2>Корзина</h2><span>${items.length}</span></div>
+    <div class="cart-heading"><h2>Медиаплан</h2><span>${items.length}</span></div>
     <label class="cart-budget-label" for="selection-budget">Заданный бюджет, ₽</label>
     <input id="selection-budget" type="number" min="0" step="1" value="${selectionBudget()}">
     <div class="cart-totals"><div><span>Выбрано на</span><strong>${formatNumber(total)} ₽</strong></div>
       <div class="${remaining < 0 ? "cart-over-budget" : ""}"><span>${remaining < 0 ? "Превышение" : "Остаток"}</span><strong>${formatNumber(Math.abs(remaining))} ₽</strong></div></div>
+    ${planTotals(items,total)}
     <button class="primary-button" id="auto-pick-placements" type="button" ${remaining <= 0 ? "disabled" : ""}>Автоподбор</button>
-    <p class="cart-hint">По заданным таргетам, платформам и стоимости в пределах остатка бюджета.</p>
+    <p class="cart-hint">Ручной выбор сохраняется при пересборке.</p>
     <div class="cart-feedback" role="status">${autoPickMessage}</div>
     <div class="cart-items">${items.length ? items.map((placement) => `
-      <div class="cart-item"><div><strong>${placement.name}</strong><small>${selectionPlatform(placement)}</small><span>${formatNumber(placement.price)} ₽</span>
+      <div class="cart-item"><div><strong>${placement.name}</strong><small>${placement.offer||selectionPlatform(placement)}</small><span>${formatNumber(placement.price)} ₽</span>
         ${matchesSelectionFilters(placement) ? "" : '<small class="cart-over-budget">Вне текущих фильтров</small>'}</div>
-        <button type="button" data-cart-remove="${placement.id}" aria-label="Убрать ${placement.name} из корзины">×</button></div>`).join("") : '<p class="cart-empty">Добавьте размещения из списка или воспользуйтесь автоподбором.</p>'}</div>`;
+        <button type="button" class="swap" data-swap="${placement.id}" title="Заменить размещение">⇄</button>
+        <button type="button" data-cart-remove="${placement.id}" aria-label="Убрать ${placement.name} из плана">×</button></div>`).join("") : '<p class="cart-empty">Добавьте размещения из списка или воспользуйтесь автоподбором.</p>'}</div>`;
+  bindPlanning(root);
   root.querySelector("#selection-budget").addEventListener("change", (event) => {
     campaignDraft.budget = event.target.value || "0";
     autoPickMessage = "";
@@ -191,9 +202,9 @@ function renderSelectionCart() {
   root.querySelector("#auto-pick-placements").addEventListener("click", () => {
     let remainingBudget = selectionBudget() - cartPlacements().reduce((sum, placement) => sum + placement.price, 0);
     let added = 0;
-    selectionInventory().filter(matchesSelectionFilters).sort((a, b) => b.relevance - a.relevance).forEach((placement) => {
+    selectionInventory().filter(matchesSelectionFilters).sort(comparePlan).forEach((placement) => {
       if (!placementSelectionState[placement.id] && placement.price <= remainingBudget) {
-        placementSelectionState[placement.id] = true;
+        placementSelectionState[placement.id] = "auto";
         remainingBudget -= placement.price;
         added++;
       }
@@ -227,6 +238,7 @@ function bindPlacementToggleButtons(root = document) {
 function getSuggestedPlacements() {
   const query = suggestedSearch.trim().toLowerCase();
   return selectionInventory().filter(matchesSelectionFilters).filter((placement) => placement.name.toLowerCase().includes(query)).sort((a, b) => {
+    if(suggestedSort==="cpm") return comparePlan(a,b);
     if (suggestedSort === "subscribers") return b.subscribers - a.subscribers;
     if (suggestedSort === "views") return b.views - a.views;
     if (suggestedSort === "price") return a.price - b.price;
@@ -275,7 +287,7 @@ renderCampaignCreateStep3 = function () {
       <div class="wizard-progress-line"></div>
       <div class="wizard-progress-item future">
         <span>4</span>
-        <strong>Загрузка креатива</strong>
+        <strong>Рекламные материалы</strong>
       </div>
     </div>
 
@@ -297,7 +309,8 @@ renderCampaignCreateStep3 = function () {
           <select id="suggested-sort" class="suggested-sort" aria-label="Сортировка каналов">
             <option value="relevance" ${suggestedSort === "relevance" ? "selected" : ""}>По релевантности</option>
             <option value="subscribers" ${suggestedSort === "subscribers" ? "selected" : ""}>По подписчикам</option>
-            <option value="views" ${suggestedSort === "views" ? "selected" : ""}>По просмотрам</option>
+            ${campaignDraft.contentType==="outdoor"?"":`<option value="cpm" ${suggestedSort==="cpm"?"selected":""}>По CPM</option>`}
+          <option value="views" ${suggestedSort === "views" ? "selected" : ""}>По просмотрам</option>
             <option value="price" ${suggestedSort === "price" ? "selected" : ""}>По цене</option>
           </select>
         </div>
@@ -333,7 +346,7 @@ renderCampaignCreateStep3 = function () {
 
 function renderCampaignCreateStep4() {
   accountPage = () => renderCampaignCreateStep4();
-  const uploadCampaignId = addingPlacements ? activeCampaignId : "campaign-1";
+  const uploadCampaignId = campaignDraft.contentType==="outdoor"&&!addingPlacements?"campaign-4":planKey();
   const uploadContentType = addingPlacements ? getCampaignManagement(uploadCampaignId).contentType : campaignDraft.contentType || getCampaignManagement(uploadCampaignId).contentType;
   creativeUploadContexts[uploadCampaignId] = {contentType:uploadContentType,formats:addingPlacements ? [...mockData.campaignCreation.contentTypes[uploadContentType].placements] : [...campaignDraft.placements]};
   screen.innerHTML = `
@@ -352,12 +365,12 @@ function renderCampaignCreateStep4() {
       <div class="wizard-progress-line complete"></div>
       <div class="wizard-progress-item complete"><span>3</span><strong>Размещения</strong></div>
       <div class="wizard-progress-line complete"></div>
-      <div class="wizard-progress-item active"><span>4</span><strong>Загрузка креатива</strong></div>
+      <div class="wizard-progress-item active"><span>4</span><strong>Рекламные материалы</strong></div>
     </div>
 
     <section class="panel creative-upload-panel">
       <div class="creative-upload-header">
-        <h2>Загрузка креативов · необязательно</h2>
+        <h2>Рекламные материалы · необязательно</h2>
         <p>Необязательный шаг. Добавьте материалы сейчас или загрузите их позже в разделе «Креативы».</p>
       </div>
       ${renderCreativeUploadBlocks(uploadCampaignId,true)}
@@ -375,9 +388,9 @@ function renderCampaignCreateStep4() {
   document.querySelector("#exit-campaign-create").addEventListener("click", () => render("campaigns"));
   document.querySelector("#campaign-back-step3").addEventListener("click", () => render("campaign-create-step3"));
   adaptPlacementAddition();
-  const campaignId = addingPlacements ? activeCampaignId : "campaign-1";
+  const campaignId = uploadCampaignId;
   bindCreativeUploadBlocks(campaignId);
-  const openCreatives = () => { activeCampaignId = campaignId; renderCampaignCreatives(); };
+  const openCreatives = () => { if(uploadContentType==="outdoor"){activeCampaignId=campaignId;renderCampaignCreatives();}else finishPlan(campaignId); };
   document.querySelector("#campaign-next-step5").addEventListener("click", openCreatives);
   document.querySelector("#skip-creative-upload").addEventListener("click", openCreatives);
 }
@@ -399,7 +412,7 @@ function renderCampaignCreateStep5() {
       <div class="wizard-progress-line complete"></div>
       <div class="wizard-progress-item complete"><span>3</span><strong>Размещения</strong></div>
       <div class="wizard-progress-line complete"></div>
-      <div class="wizard-progress-item complete"><span>4</span><strong>Загрузка креатива</strong></div>
+      <div class="wizard-progress-item complete"><span>4</span><strong>Рекламные материалы</strong></div>
     </div>
 
     <div class="panel placeholder">

@@ -5,13 +5,13 @@
 - `BR-PLC-001` — Step 3 shows a placement catalog on the right and a planning basket on the left.
 - `BR-PLC-002` — The left basket shows the assigned budget, selected-placement total and remaining budget (or an over-budget amount). It uses the campaign budget; the fixed demo budget is used only when no campaign budget was entered. The budget can be edited in the basket.
 - `BR-PLC-003` — The catalog shows matching placement cards under **Подходящие размещения**.
-- `BR-PLC-004` — A media card shows: media name, subscribers, views, reach, ER, ERR, audience gender ratio, audience age distribution, publications per month and placement price.
+- `BR-PLC-004` — Cards show offer, price, median views, forecast and period, forecast CPM, language, content region, frequency, subscribers, ER/ERR and available reach and demographic source. No demographic chart without data.
 - `BR-PLC-005` — The placement price is displayed in rubles next to its basket action; the platform is shown on the card when applicable.
 - `BR-PLC-006` — A placement already included in the basket has a green **В корзине** button.
 - `BR-PLC-007` — Clicking **В корзине** removes the placement from the session basket and changes the button to **В корзину**.
 - `BR-PLC-008` — Clicking **В корзину** adds the placement to the session basket. The basket list and totals update immediately.
 - `BR-PLC-009` — The catalog uses the step-2 target filters, price range and selected platforms. The wireframe demonstrates matching on fixed fixture attributes.
-- `BR-PLC-010` — The catalog supports name search and ordering by relevance, subscribers, views or price.
+- `BR-PLC-010` — Search by name, sort by relevance, subscribers, views, price or CPM.
 - `BR-PLC-011` — The basket starts empty. Existing basket selections are preserved when navigating between steps in the same session.
 - `BR-PLC-012` — Basket totals are the sum of selected fixture prices. Manual selection can exceed the budget; the basket then shows the excess. This is a planning demonstration, not billing.
 
@@ -19,7 +19,7 @@
 
 - `BR-PLC-029` — The left planning basket lists selected placements with names, applicable platforms, prices and a remove action.
 - `BR-PLC-030` — **Автоподбор** includes suitable placements based on the configured targets and price, within the assigned budget.
-- `BR-PLC-031` — In the wireframe demo, automatic selection keeps manually selected placements and fills the remaining budget with matching fixture placements in relevance order. It does not duplicate placements or use the catalog's name search as a targeting filter. This is a UX simulation, not an accepted production optimization algorithm.
+- `BR-PLC-031` — Auto-fill preserves manual choices, respects platform, format, targeting, price, optional CPM cap and remaining budget. Demo sorts by forecast CPM then relevance. Rebuild removes only automatic choices. Swap requires confirmation, keeps the old item until then and respects remaining funds.
 - `BR-PLC-032` — Automatic selection reports when no matching placement fits the remaining budget. It is unavailable when no positive budget remains.
 - `BR-PLC-033` — If filters change, existing basket selections remain visible; selections outside the current filters are marked in the basket.
 

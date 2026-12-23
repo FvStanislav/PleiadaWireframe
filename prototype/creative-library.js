@@ -127,7 +127,7 @@ function applyCreativeAssignments(fileId,selected,{campaignId = activeCampaignId
 function renderCampaignCreatives() {
   accountPage = renderCampaignCreatives;
   const management = getCampaignManagement(activeCampaignId);
-  screen.innerHTML = `<div class="creative-library-page"><button class="back-button" id="creative-library-back">← Управление рекламной кампанией</button><div class="creative-library-header"><h1>Креативы</h1><p>${management.subtitle}</p></div>
+  screen.innerHTML = `<div class="creative-library-page"><button class="back-button" id="creative-library-back">← Управление рекламной кампанией</button><div class="creative-library-header"><h1>Креативы</h1><p>${organizationEscape(management.subtitle)}</p></div>
     ${renderCampaignLegalContext(activeCampaignId)}
     <div class="media-campaign-actions"><p class="creative-upload-note">Материалы, подключенные к этой РК. Назначения и модерация ведутся отдельно по размещениям.</p><button class="secondary-button" id="add-from-media-library">Добавить из медиатеки</button></div>${renderCreativeUploadBlocks(activeCampaignId)}
     <p id="creative-assignment-feedback" class="creative-assignment-feedback" role="status" aria-live="polite"></p><div class="creative-file-list"></div></div>`;

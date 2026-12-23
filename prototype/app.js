@@ -29,12 +29,13 @@ const screen = document.querySelector("#screen");
 const navItems = document.querySelectorAll(".nav-item");
 
 const campaignDraft = {
+  cpm:"",
   name: "",
   contentType: "",
   placements: [],
   budget: "",
   media: {
-    platforms: [],
+    platforms: [], language:"",region:"",frequencyFrom:"",frequencyTo:"",
     priceFrom: "",
     priceTo: "",
     topics: [],
@@ -130,6 +131,7 @@ function saveStep1Fields() {
   const budget = document.querySelector("#campaign-budget");
 
   if (name) campaignDraft.name = name.value;
+  campaignDraft.cpm = screen.querySelector("#target-cpm")?.value || "";
   if (budget) campaignDraft.budget = budget.value;
 }
 
@@ -175,7 +177,7 @@ function renderCampaignCreateStep1() {
       <div class="field">
         <p class="organization-hint">Юрлицо новой РК: ${organizationEscape(currentLegalEntity("advertiser").name)}</p>
         <label for="campaign-name">Название</label>
-        <input id="campaign-name" type="text" value="${campaignDraft.name}" placeholder="Например, Осенняя кампания">
+        <input id="campaign-name" type="text" value="${organizationEscape(campaignDraft.name)}" placeholder="Например, Осенняя кампания">
       </div>
 
       ${renderEndAdvertiserField()}
@@ -187,6 +189,12 @@ function renderCampaignCreateStep1() {
         </select>
       </div>
 
+      ${campaignDraft.contentType && campaignDraft.contentType !== "outdoor" ? `
+      <div class="field"><label for="platform">Платформа</label>
+        <select id="platform" required><option value="">Выберите платформу</option>
+        ${mockData.campaignCreation.contentTypes[campaignDraft.contentType].platforms.map(p=>`<option ${campaignDraft.media.platforms.includes(p)?"selected":""}>${p}</option>`).join("")}</select></div>
+      <div class="field"><label for="target-cpm">Целевой CPM до, ₽</label>
+        <input id="target-cpm" type="number" min="1" value="${campaignDraft.cpm}" placeholder="Без ограничения"></div>` : ""}
       <div class="field">
         <label>Форматы размещения</label>
         <details class="multi-select" ${campaignDraft.contentType ? "" : "data-disabled"}>
@@ -201,7 +209,7 @@ function renderCampaignCreateStep1() {
       <div class="field">
         <label for="campaign-budget">Бюджет</label>
         <div class="money-input">
-          <input id="campaign-budget" type="text" inputmode="decimal" value="${campaignDraft.budget}" placeholder="0">
+          <input id="campaign-budget" type="text" inputmode="decimal" value="${organizationEscape(campaignDraft.budget)}" placeholder="0">
           <span>₽</span>
         </div>
       </div>
@@ -218,10 +226,18 @@ function renderCampaignCreateStep1() {
   document.querySelector("#campaign-back").addEventListener("click", () => render("campaigns"));
 
   bindEndAdvertiserField();
+  const platform=screen.querySelector("#platform");
+  if(platform) platform.onchange=()=>{
+    resetPlan();
+    campaignDraft.media.platforms=platform.value?[platform.value]:[];
+    campaignDraft.placements=[];
+    saveStep1Fields();
+    render("campaign-create-step1");
+  };
   document.querySelector("#campaign-content-type").addEventListener("change", (event) => {
     saveStep1Fields();
     campaignDraft.contentType = event.target.value;
-    campaignDraft.placements = [];
+    resetPlan(); campaignDraft.cpm=""; campaignDraft.placements = [];
     campaignDraft.media.platforms = [];
     render("campaign-create-step1");
   });
@@ -238,6 +254,8 @@ function renderCampaignCreateStep1() {
 
   document.querySelector("#campaign-next").addEventListener("click", () => {
     saveStep1Fields();
+    if(!campaignDraft.contentType) return screen.querySelector("#campaign-content-type").focus();
+    if(platform && !platform.reportValidity()) return;
     render("campaign-create-step2");
   });
 }
@@ -314,7 +332,8 @@ function syncGeographyState() {
 }
 
 function saveStep2Fields() {
-  ["price", "subscribers", "views", "reach", "er", "err", "age"].forEach((key) => {
+  for(const key of ["language","region"]) campaignDraft.media[key]=screen.querySelector("#"+key)?.value||"";
+  ["frequency","price", "subscribers", "views", "reach", "er", "err", "age"].forEach((key) => {
     const from = document.querySelector(`#${key}-from`);
     const to = document.querySelector(`#${key}-to`);
     if (from) campaignDraft.media[`${key}From`] = from.value;
@@ -352,17 +371,11 @@ function renderCampaignCreateStep2() {
     </div>
 
     <div class="panel form-panel">
-      ${campaignDraft.contentType && campaignDraft.contentType !== "outdoor" ? `
-      <div class="field">
-        <label>Платформы</label>
-        <details class="multi-select">
-          <summary id="platforms-summary">${multiSelectSummary(campaignDraft.media.platforms, "Все подходящие платформы")}</summary>
-          <div class="multi-select-menu" id="media-platforms-options">
-            ${checkboxOptions(mockData.campaignCreation.contentTypes[campaignDraft.contentType].platforms, campaignDraft.media.platforms)}
-          </div>
-        </details>
-        <div class="field-hint">Можно выбрать несколько платформ.</div>
-      </div>` : ""}
+      ${campaignDraft.contentType==="outdoor"?"":`
+      <div class="field"><label for="language">Язык контента</label><select id="language"><option value="">Любой</option>${["Русский","Английский"].map(x=>`<option ${campaignDraft.media.language===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      <div class="field"><label for="region">География контента</label><select id="region"><option value="">Любая</option>${["Москва","Пермь","Россия"].map(x=>`<option ${campaignDraft.media.region===x?"selected":""}>${x}</option>`).join("")}</select></div>
+      ${rangeField("Публикаций в месяц","frequency",0,10000)}
+      <p class="field-hint">Платформа · ${campaignDraft.media.platforms[0]}. При выборе пола, возраста или географии аудитории площадки без соответствующих данных исключаются.</p>`}
       ${rangeField("Стоимость размещения", "price", 0, 100000000, 1, ", ₽")}
       <div class="field">
         <label>Тематика</label>
@@ -376,13 +389,13 @@ function renderCampaignCreateStep2() {
       </div>
 
       ${rangeField("Подписчиков", "subscribers", 0, 10000000)}
-      ${rangeField("Просмотров на ролик", "views", 0, 100000000)}
+      ${rangeField("Медиана просмотров публикации", "views", 0, 100000000)}
       ${rangeField("Охват", "reach", 0, 10000000)}
       ${rangeField("ER", "er", 0, 100, 0.01, ", %")}
       ${rangeField("ERR", "err", 0, 100, 0.01, ", %")}
 
       <div class="field">
-        <label>География</label>
+        <label>География аудитории</label>
         <details class="multi-select geography-select">
           <summary id="geography-summary">${geographySummary()}</summary>
           <div class="multi-select-menu geography-menu" id="geography-options">
@@ -413,12 +426,6 @@ function renderCampaignCreateStep2() {
   `;
 
   document.querySelector("#exit-campaign-create").addEventListener("click", () => render("campaigns"));
-
-  document.querySelectorAll("#media-platforms-options input[type='checkbox']").forEach((checkbox) => {
-    checkbox.addEventListener("change", () => {
-      syncRootMultiSelect("#media-platforms-options", "platforms", "#platforms-summary", "Все подходящие платформы");
-    });
-  });
 
   document.querySelectorAll("#topics-options input[type='checkbox']").forEach((checkbox) => {
     checkbox.addEventListener("change", () => {
