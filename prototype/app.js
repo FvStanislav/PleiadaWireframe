@@ -256,6 +256,11 @@ function renderCampaignCreateStep1() {
     saveStep1Fields();
     if(!campaignDraft.contentType) return screen.querySelector("#campaign-content-type").focus();
     if(platform && !platform.reportValidity()) return;
+    if(platform && !screen.querySelector("#target-cpm").reportValidity())return;
+    if(platform && !campaignDraft.placements.length){
+      screen.querySelector("#placement-summary").parentElement.open=true;
+      screen.querySelector("#placement-summary").focus();return;
+    }
     render("campaign-create-step2");
   });
 }

@@ -85,7 +85,7 @@ function renderCreativeFileCard(file) {
       ${[["Тип",file.kind],["Разрешение",file.dimensions],...(file.duration ? [["Длительность",file.duration]] : []),["Формат файла",file.format],["Размер",file.size]].map(([label,value]) => `<div><span>${label}</span><strong>${creativeUploadEscape(value)}</strong></div>`).join("")}</div>
       ${!used.length ? '<p class="creative-unused-warning" role="status">Не используется в размещениях этой РК. Выберите размещения, чтобы задействовать креатив.</p>' : `<p class="creative-usage-count">Используется в размещениях: ${used.length}</p>`}
       <details class="creative-placement-select" data-creative-select="${file.id}"><summary>Размещения · выбрано ${used.length}</summary><div class="creative-placement-options">
-        ${getCampaignManagement(campaignId).placements.map((placement) => {
+        ${getCampaignManagement(campaignId).placements.filter(p=>!p.authored).map((placement) => {
           const current = creativeForPlacement(campaignId,placement.id), checked = current.file?.id === file.id;
           return `<label class="creative-placement-option"><input type="checkbox" value="${placement.id}" ${checked ? "checked" : ""}><span><strong>${creativeUploadEscape(placement.name)} · ${creativeUploadEscape(placement.channelName)}</strong><small>${creativeUploadEscape(placement.status || "Без статуса")}</small><small>${current.file ? `Сейчас: ${creativeUploadEscape(current.file.name)} · ${creativeUploadEscape(assignments[placement.id].moderation)}` : "Креатив не назначен"}</small></span></label>`;
         }).join("")}
@@ -129,13 +129,17 @@ function renderCampaignCreatives() {
   const management = getCampaignManagement(activeCampaignId);
   screen.innerHTML = `<div class="creative-library-page"><button class="back-button" id="creative-library-back">← Управление рекламной кампанией</button><div class="creative-library-header"><h1>Креативы</h1><p>${organizationEscape(management.subtitle)}</p></div>
     ${renderCampaignLegalContext(activeCampaignId)}
-    <div class="media-campaign-actions"><p class="creative-upload-note">Материалы, подключенные к этой РК. Назначения и модерация ведутся отдельно по размещениям.</p><button class="secondary-button" id="add-from-media-library">Добавить из медиатеки</button></div>${renderCreativeUploadBlocks(activeCampaignId)}
+    ${management.placements.some(p=>p.authored&&!p.status)?briefPanel(activeCampaignId)+authorBatch(activeCampaignId):""}
+    <div class="media-campaign-actions" ${management.placements.length&&management.placements.every(p=>p.authored)?"hidden":""}><p class="creative-upload-note">Материалы, подключенные к этой РК. Назначения и модерация ведутся отдельно по размещениям.</p><button class="secondary-button" id="add-from-media-library">Добавить из медиатеки</button></div>${renderCreativeUploadBlocks(activeCampaignId)}
     <p id="creative-assignment-feedback" class="creative-assignment-feedback" role="status" aria-live="polite"></p><div class="creative-file-list"></div></div>`;
   screen.querySelector('#creative-library-back').onclick = () => renderCampaignManagement(activeCampaignId);
   bindAgencyClientLinks();
   screen.querySelector('#add-from-media-library').onclick = () => openMediaLibraryPicker(activeCampaignId);
   screen.querySelector('#use-campaign-legal')?.addEventListener('click',() => {legalContext.advertiser = campaignLegalEntities[activeCampaignId];updateLegalHeader("advertiser");renderCampaignCreatives();});
-  bindCreativeUploadBlocks(activeCampaignId);renderCampaignCreativeCards();setActiveNav("campaigns");
+  if(management.placements.length&&management.placements.every(p=>p.authored)){
+    screen.querySelector(".media-campaign-actions").remove();screen.querySelector(".creative-unified-upload").remove();
+    screen.querySelector(".creative-file-list").innerHTML=management.placements.map(p=>jobCard(p.id,"advertiser")).join("");
+  }else{bindCreativeUploadBlocks(activeCampaignId);renderCampaignCreativeCards();}setActiveNav("campaigns");
 }
 function renderCreativeUploadBlocks(campaignId,showQueue = false) {
   const context = creativeUploadContext(campaignId), label = mockData.campaignCreation.contentTypes[context.contentType].label;

@@ -14,3 +14,6 @@
 The advertiser and publisher fixture records are independent sample data, not mirrored transactions. A link opens native detail where available, or a read-only context card for an opposite-workspace sample. No production messaging, contracts, real balances or persistent records are implemented. Contact choice changes do not merge existing conversations or erase sent messages. See `rules/organizations.md` for contact settings and legal context.
 
 The list contains one row per counterpart organization. The private own-contact selector combines internal routes with that own contact regardless of the counterpart’s partition. Messages remain chronologically ordered. In this UX fixture, placement-linked replies follow that placement’s route; unlinked replies use the latest incoming route in the current private view. This does not define a production message-routing algorithm.
+
+
+Author review events use the placement reference. Explicit creative submission opens a shared thread if needed. Sending a booking alone does not. Latest version, review feedback and actions share state with placement and publisher cards.

@@ -30,7 +30,7 @@ function renderManagementPlacement(placement) {
         <strong>${placement.name}</strong>
         <span class="management-placement-channel">${placement.channelName}</span>
         <small class="placement-contact-summary">${placementContactSummary(placement.id)}</small>
-        <small class="placement-creative-summary">${creative.file ? `${creativeUploadEscape(creative.file.name)} · ${creative.assignment.moderation}` : "Креатив не назначен"}</small>
+        ${placement.authored?(jobCard(placement.id,"advertiser")||"<small>Нужен бриф</small>"):`<small class="placement-creative-summary">${creative.file ? `${creativeUploadEscape(creative.file.name)} · ${creative.assignment.moderation}` : "Креатив не назначен"}</small>`}
         ${rowPlan(placement)}
         <div class="management-placement-meta">
           <span>Стоимость: ${formatNumber(placement.price)} ₽</span>
@@ -41,7 +41,7 @@ function renderManagementPlacement(placement) {
       <div class="management-placement-actions">
         ${moderationPassed ? `<span class="moderation-ok" tabindex="0" data-tooltip="Креатив промодерирован" aria-label="Креатив промодерирован">✓</span>` : ""}
         <button class="secondary-button placement-chat-action" type="button" data-placement-id="${placement.id}" ${placement.status ? "" : "disabled"}>Связаться</button>
-        <button class="secondary-button creative-open" type="button" data-placement-id="${placement.id}">Креатив</button>
+        ${placement.authored?(placement.status?"":`<button class="secondary-button" onclick="sendAuthor('${activeCampaignId}','${placement.id}')">Отправить заявку</button>`):`<button class="secondary-button creative-open" type="button" data-placement-id="${placement.id}">Креатив</button>`}
         <button class="danger-button cancel-action" type="button" data-cancel-target="${placement.name}">Отменить</button>
       </div>
     </div>
@@ -98,7 +98,7 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
       </div>
 
       ${renderCampaignLegalContext(activeCampaignId)}
-      ${summaryPlan(management)}
+      ${summaryPlan(management)}${authorBatch(activeCampaignId)}
       ${management.contentType === "outdoor" ? renderCampaignOutdoorMap(management.placements) : ""}
       <div class="management-flat-placement-list">
         ${management.placements.map(renderManagementPlacement).join("")}
@@ -134,7 +134,7 @@ function renderCampaignManagement(campaignId = activeCampaignId) {
     campaignDraft.legalEntityId = campaignLegalEntities[activeCampaignId];
     updateLegalHeader("advertiser");
     addingPlacements = true;
-    resetPlan();
+    resetPlan(); campaignDraft.media=structuredClone(initialDraft.media);
     campaignDraft.media.platforms = management.contentType==="outdoor"?[]:[management.platform];
     campaignDraft.cpm=management.cpm||"";
     campaignDraft.placements=management.formats||[];

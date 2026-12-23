@@ -253,7 +253,7 @@ function renderPublisherRequestCard(request) {
       <div class="publisher-request-title-row">
         <div>
           <span class="publisher-request-label">Канал</span>
-          <h3>${request.channel}</h3>
+          <h3>${request.channel}</h3>${request.job?`<small>${jobs[request.job].stage} · до ${jobs[request.job].brief.due}</small>`:""}
         </div>
         <span class="publisher-request-status ${publisherRequestStatusClass(request.status)}">${request.status}</span>
       </div>
@@ -275,8 +275,8 @@ function renderPublisherRequestCard(request) {
       <div class="publisher-request-footer">
         <button class="publisher-open-link" type="button" aria-label="Открыть заявку: ${request.channel}, ${request.format}">${request.actionNote || "Открыть заявку →"}</button>
         <div class="publisher-request-actions">
-          <button class="publisher-action-button accept" type="button" data-request-action="accept" data-request-id="${request.id}">Принять</button>
-          <button class="publisher-action-button decline" type="button" data-request-action="decline" data-request-id="${request.id}">Отказаться</button>
+          <button class="publisher-action-button accept" type="button" data-request-action="accept" ${request.job&&request.status!=="Новая"?"disabled":""} data-request-id="${request.id}">Принять</button>
+          <button class="publisher-action-button decline" type="button" data-request-action="decline" ${request.job&&request.status!=="Новая"?"disabled":""} data-request-id="${request.id}">Отказаться</button>
           <button class="publisher-action-button" type="button" data-request-action="contact" data-request-id="${request.id}">Связаться</button>
         </div>
       </div>
@@ -308,7 +308,7 @@ function publisherRequestAction(requestId, action) {
   const request = publisherRequests.find((item) => item.id === requestId);
   if (!request) return;
   if (action === "accept") {
-    request.status = "Согласовано";
+    request.status = "Согласовано";acceptJob(request);
     request.actionNote = "Заявка принята";
     publisherRequestNotice = `Заявка для «${request.channel}» принята.`;
     renderPublisherRequests();
@@ -347,7 +347,7 @@ function renderPublisherRequestDetail(requestId, panel = "") {
           </div>
         </section>
         <section class="panel publisher-detail-section">
-          <h2>Креатив</h2>
+          ${request.job?jobCard(request.job,"publisher"):`<h2>Креатив</h2>
           <div class="publisher-creative-card">
             <div class="publisher-creative-preview" aria-label="Предпросмотр креатива">
               <span>${request.creative.type === "Видео" ? "▶" : "▧"}</span>
@@ -358,7 +358,7 @@ function renderPublisherRequestDetail(requestId, panel = "") {
               <span>${request.creative.type}</span>
               <span>${request.creative.details}</span>
             </div>
-          </div>
+          </div>`}
         </section>
         <section class="panel publisher-detail-section" id="publisher-detail-panel">
           ${publisherRequestPanel(request, panel)}
@@ -366,12 +366,12 @@ function renderPublisherRequestDetail(requestId, panel = "") {
       </div>
       <aside class="panel publisher-detail-aside">
         <h2>Действия</h2>
-        <button class="primary-button" type="button" data-detail-action="accept">Принять</button>
+        <button class="primary-button" type="button" data-detail-action="accept" ${request.job&&request.status!=="Новая"?"disabled":""}>Принять</button>
         <button class="secondary-button" type="button" data-detail-action="reply">Ответить</button>
         <button class="secondary-button" type="button" data-detail-action="chat">Связаться</button>
         <button class="secondary-button" type="button" data-detail-action="schedule">Запланировать</button>
         <button class="secondary-button" type="button" data-detail-action="calendar">Сверить с календарем</button>
-        <button class="secondary-button" type="button" data-detail-action="decline">Отказаться</button>
+        <button class="secondary-button" type="button" data-detail-action="decline" ${request.job&&request.status!=="Новая"?"disabled":""}>Отказаться</button>
       </aside>
     </div>
   `;
@@ -380,7 +380,7 @@ function renderPublisherRequestDetail(requestId, panel = "") {
     button.addEventListener("click", () => {
       const action = button.dataset.detailAction;
       if (action === "accept") {
-        request.status = "Согласовано";
+        request.status = "Согласовано";acceptJob(request);
         request.actionNote = "Заявка принята";
         renderPublisherRequestDetail(requestId, "accepted");
       } else if (action === "chat") {
@@ -424,6 +424,9 @@ function renderPublisherRequestDetail(requestId, panel = "") {
   });
   const decline = screen.querySelector("#publisher-decline-confirm");
   if (decline) decline.addEventListener("click", () => {
+    if(request.job){
+      const job=jobs[request.job];job.stage="Заявка отклонена";job.p.status="Отменено";request.status="Отклонено";
+    }
     request.actionNote = "Отказ отправлен";
     renderPublisherRequestDetail(requestId, "declined");
   });

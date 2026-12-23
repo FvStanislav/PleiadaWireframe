@@ -29,3 +29,6 @@
 - `BR-PUB-020` — From a request, **Сверить с календарем** opens the week of its publication date, filters to its channel and highlights its placement. The calendar can also move between weeks.
 
 Specific request channels, formats, prices, publication dates, calendar slots and calendar fixture placements shown in the prototype are mock data unless separately defined as business rules.
+
+
+Linked author requests show the brief, attachments, deadline and publication date. Acceptance opens upload. A publisher can submit video or a demo version, revise after a request and simulate moderation clearance and publication after approval.

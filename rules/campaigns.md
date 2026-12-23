@@ -18,7 +18,7 @@
 - `BR-CAM-014` — **Назад** from step 2 returns to step 1 while preserving the current in-session prototype state.
 - `BR-CAM-015` — Step 3 is **Размещения**. Its placement-card content and inclusion behavior are defined in `rules/placements.md`.
 - `BR-CAM-016` — **Назад** from step 3 returns to step 2 while preserving the current in-session prototype state.
-- `BR-CAM-017` — Step 4 is **Загрузка креатива**. Its upload interface is defined in `rules/creatives.md`.
+- `BR-CAM-017` — Step 4 is **Рекламные материалы**. Its upload interface is defined in `rules/creatives.md`.
 - `BR-CAM-018` — **Назад** from step 4 returns to step 3.
 - `BR-CAM-019` — Step 4 is optional. Continuing or skipping ends the wizard and opens the campaign’s **Креативы** section; see `rules/creatives.md`.
 - `BR-CAM-024` — The campaign list displays cards showing campaign name, its bound legal entity in small muted text, creation date, content-format name, budget, campaign status, placement count and a breakdown of placement statuses.
@@ -49,3 +49,6 @@
 - `BR-CAM-038` — Campaign management shows available public placement counters inline and, for outdoor campaigns, a map with color-coded markers reflecting existing placement statuses. See `rules/statistics.md`.
 
 Steps 1–4 are the complete campaign-creation wizard currently defined. Campaign management begins after the wizard.
+
+
+Digital drafts enter their own campaign in this browser session. Author requests can be sent together or individually after supplying a brief and dates. No live submission.

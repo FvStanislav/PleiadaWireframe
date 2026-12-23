@@ -4,7 +4,7 @@ Prototype version: `0.1.0`
 
 ## Current area and task
 
-Single-platform digital campaign wizard, media plan, forecast CPM and inline plan/actual. Session-only digital campaign and placement examples.
+Single-platform digital campaign wizard, media plan, forecast CPM and inline plan/actual. Session-only digital campaigns. Авторская интеграция is a prototype trial, not a launch decision. See prototype/author.js and rules/{publisher,creatives,chats}.md.
 
 ## Accepted state
 

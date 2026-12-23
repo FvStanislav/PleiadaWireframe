@@ -2,7 +2,7 @@
 
 ## Upload
 
-- `BR-CRV-001` — Step 4 is **Загрузка креатива** and remains optional.
+- `BR-CRV-001` — Step 4 is **Рекламные материалы** and remains optional.
 - `BR-CRV-002` — Step 4 and the campaign creative library each contain one shared upload area, regardless of the number of placement formats. There are no separate upload controls per format.
 - `BR-CRV-003` — The upload context comes from the campaign content format and placement settings. It is displayed as read-only information, without asking the user to select a format again. Media file type is inferred from the file metadata/extension in the demo; real processing and requirements validation are out of scope.
 - `BR-CRV-004` — The shared input supports multiple files and drag-and-drop. Selected files become organization media assets linked to the campaign in session memory; step 4 also lists selected file names and supports removing unassigned campaign connections. Removing one of these selections does not delete the underlying media asset. Navigation retains these selections. No file is actually uploaded.
@@ -42,3 +42,6 @@
 - `BR-CRV-026` — A file not connected to any campaign is marked accordingly in the global library. Connected files show campaign links; campaigns without actual placement usage retain the local unused warning. No production storage, deduplication by checksum, deletion policy or access-control implementation is defined here.
 
 All metadata, assignments and moderation changes are session-only UX fixtures. Real storage, media analysis, token generation, moderation review and publication are not implemented.
+
+
+Author integration prototype exception (launch undecided): one shared text brief with attachments, delivery and publication dates. Sending fixes a copy per placement. Author-only campaigns use this instead of a ready asset. Ready assets remain separate in mixed campaigns. Approval locks one version for one placement, independent of platform moderation.

@@ -101,7 +101,7 @@ function renderSelectionPlacementCard(placement) {
           <button
             class="selection-toggle ${isAdded ? "is-added" : ""}"
             data-placement-id="${placement.id}"
-            aria-pressed="${isAdded}"
+            aria-pressed="${Boolean(isAdded)}"
           >${isAdded ? "В плане" : "В план"}</button>
         </div>
       </div>
@@ -302,7 +302,7 @@ renderCampaignCreateStep3 = function () {
             id="suggested-search"
             class="suggested-search"
             type="search"
-            value="${suggestedSearch}"
+            value="${organizationEscape(suggestedSearch)}"
             placeholder="Поиск по названию"
             aria-label="Поиск по названию"
           >
@@ -348,7 +348,7 @@ function renderCampaignCreateStep4() {
   accountPage = () => renderCampaignCreateStep4();
   const uploadCampaignId = campaignDraft.contentType==="outdoor"&&!addingPlacements?"campaign-4":planKey();
   const uploadContentType = addingPlacements ? getCampaignManagement(uploadCampaignId).contentType : campaignDraft.contentType || getCampaignManagement(uploadCampaignId).contentType;
-  creativeUploadContexts[uploadCampaignId] = {contentType:uploadContentType,formats:addingPlacements ? [...mockData.campaignCreation.contentTypes[uploadContentType].placements] : [...campaignDraft.placements]};
+  creativeUploadContexts[uploadCampaignId] = {contentType:uploadContentType,formats:[...campaignDraft.placements]};
   screen.innerHTML = `
     <div class="wizard-header">
       <div>
@@ -373,7 +373,8 @@ function renderCampaignCreateStep4() {
         <h2>Рекламные материалы · необязательно</h2>
         <p>Необязательный шаг. Добавьте материалы сейчас или загрузите их позже в разделе «Креативы».</p>
       </div>
-      ${renderCreativeUploadBlocks(uploadCampaignId,true)}
+      ${cartPlacements().some(p=>p.authored)?briefPanel(uploadCampaignId):""}
+      ${cartPlacements().length&&cartPlacements().every(p=>p.authored)?"":renderCreativeUploadBlocks(uploadCampaignId,true)}
     </section>
 
     <div class="wizard-actions">
@@ -389,7 +390,7 @@ function renderCampaignCreateStep4() {
   document.querySelector("#campaign-back-step3").addEventListener("click", () => render("campaign-create-step3"));
   adaptPlacementAddition();
   const campaignId = uploadCampaignId;
-  bindCreativeUploadBlocks(campaignId);
+  if(screen.querySelector("[data-creative-drop]"))bindCreativeUploadBlocks(campaignId);
   const openCreatives = () => { if(uploadContentType==="outdoor"){activeCampaignId=campaignId;renderCampaignCreatives();}else finishPlan(campaignId); };
   document.querySelector("#campaign-next-step5").addEventListener("click", openCreatives);
   document.querySelector("#skip-creative-upload").addEventListener("click", openCreatives);

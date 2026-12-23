@@ -6,3 +6,13 @@
 .cart-item>div{flex:1;min-width:0;overflow-wrap:anywhere}
 .cart-item:has(.swap){display:flex;align-items:center}
 #rebuild{margin-bottom:8px;width:100%}
+
+.author{overflow-wrap:anywhere;max-width:640px;min-width:0;color:#233754;text-align:left;white-space:normal}
+.author summary{cursor:pointer;color:#2658a8}
+.author p{white-space:pre-wrap}
+.author textarea,.organization-modal textarea{display:block;width:100%;margin:12px 0;padding:12px;min-height:84px;border:1px solid #ccd6e2;border-radius:8px;font:inherit}
+.author input{display:block;max-width:100%;padding:7px;background:white;border:1px solid #ddd;border-radius:6px}
+.author video{width:100%;max-height:230px;background:#172038}
+.author-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:end}
+.author-actions:empty{display:none}
+.author-actions button{white-space:normal}
